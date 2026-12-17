@@ -344,6 +344,7 @@ body.full-tab .app-shell {
 }
 
 .icon-btn {
+  position: relative;
   width: 32px;
   height: 32px;
   border-radius: 9px;
@@ -356,6 +357,20 @@ body.full-tab .app-shell {
   align-items: center;
   justify-content: center;
   transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.icon-btn-trophy {
+  width: auto;
+  min-width: 34px;
+  padding: 0 7px;
+  gap: 3px;
+}
+
+.trophy-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: #fde047;
 }
 
 .icon-btn:hover {
@@ -421,8 +436,12 @@ body.full-tab .app-shell {
 
 .stats-strip {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
+}
+
+body.full-tab .stats-strip {
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .stat-pill {
@@ -434,6 +453,19 @@ body.full-tab .app-shell {
   flex-direction: column;
   align-items: center;
   gap: 2px;
+}
+
+.stat-pill-btn {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  transition: border-color 0.15s ease, transform 0.14s ease, background 0.15s ease;
+}
+
+.stat-pill-btn:hover {
+  border-color: rgba(250, 204, 21, 0.55);
+  background: rgba(250, 204, 21, 0.08);
+  transform: translateY(-1px);
 }
 
 .stat-label {
@@ -1775,6 +1807,373 @@ body.full-tab .modal-stats-grid {
   100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 }
 
+/* CLICKABLE EASTER EGG HITBOX OVERLAY (z-index 15 sits above UI shell edge overlap, below modals) */
+.egg-hit-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.egg-hit-target {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.14) 0%, rgba(254, 240, 138, 0.04) 48%, rgba(254, 240, 138, 0) 74%);
+  border: 1px solid rgba(254, 240, 138, 0.22);
+  border-radius: 50%;
+  outline: none;
+  will-change: transform;
+  animation: eggHintPulse 2.2s ease-in-out infinite;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.egg-hit-target:hover {
+  border-color: rgba(250, 204, 21, 0.72);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.42);
+}
+
+@keyframes eggHintPulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(254, 240, 138, 0.16); }
+  50% { box-shadow: 0 0 14px rgba(250, 204, 21, 0.34); }
+}
+
+/* ACHIEVEMENT UNLOCK TOAST */
+.ach-toast {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  width: calc(100% - 28px);
+  max-width: 400px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 58, 138, 0.92));
+  border: 1.5px solid #fde047;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 26px rgba(250, 204, 21, 0.35);
+  color: #fefce8;
+  cursor: pointer;
+  animation: achPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes achPopIn {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-18px) scale(0.92); }
+  65% { opacity: 1; transform: translateX(-50%) translateY(3px) scale(1.02); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+.ach-toast-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.7));
+}
+
+.ach-toast-tag {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fde047;
+  text-transform: uppercase;
+}
+
+.ach-toast-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.ach-toast-desc {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.3;
+}
+
+/* ACHIEVEMENTS MODAL */
+.ach-card {
+  max-width: 500px;
+}
+
+.ach-modal-body {
+  gap: 10px;
+}
+
+.ach-progress-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  border: 1px solid rgba(250, 204, 21, 0.2);
+}
+
+.ach-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #fde047);
+  transition: width 0.35s ease;
+}
+
+.ach-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ach-tab {
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.65);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.ach-tab:hover {
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.ach-tab.active {
+  background: rgba(34, 211, 238, 0.2);
+  border-color: var(--accent);
+  color: #e0f2fe;
+}
+
+.ach-extra-panel {
+  background: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ach-extra-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #bae6fd;
+  display: flex;
+  justify-content: space-between;
+}
+
+.genre-mastery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 6px;
+}
+
+.gm-cell {
+  background: rgba(2, 12, 24, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 8px;
+  padding: 5px 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 10.5px;
+}
+
+.gm-cell.tier-5k {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.gm-cell.tier-7k {
+  border-color: rgba(250, 204, 21, 0.8);
+  background: rgba(250, 204, 21, 0.1);
+}
+
+.gm-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.gm-score {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.gm-cell.tier-7k .gm-score {
+  color: #fde047;
+}
+
+.egg-dex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 6px;
+}
+
+.egg-dex-item {
+  background: rgba(2, 12, 24, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.egg-dex-item.found {
+  border-color: rgba(250, 204, 21, 0.65);
+  background: rgba(250, 204, 21, 0.08);
+  color: #fef3c7;
+}
+
+.egg-dex-name {
+  font-weight: 700;
+}
+
+.egg-dex-hint {
+  font-size: 9.5px;
+  opacity: 0.82;
+  margin-top: 2px;
+}
+
+.ach-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ach-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.ach-item.unlocked {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.22), rgba(15, 23, 42, 0.75));
+}
+
+.ach-item.unlocked.rarity-rare {
+  border-color: rgba(167, 139, 250, 0.65);
+}
+
+.ach-item.unlocked.rarity-epic {
+  border-color: rgba(244, 114, 182, 0.72);
+}
+
+.ach-item.unlocked.rarity-krillion {
+  border-color: rgba(250, 204, 21, 0.88);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(30, 58, 138, 0.55));
+}
+
+.ach-item.locked {
+  opacity: 0.7;
+}
+
+.ach-item-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(2, 12, 24, 0.65);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+
+.ach-item.locked .ach-item-icon {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.ach-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ach-item-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.ach-item-desc {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.35;
+  margin-top: 1px;
+}
+
+.ach-item-status {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: rgba(148, 163, 184, 0.16);
+  color: #94a3b8;
+}
+
+.ach-item.unlocked .ach-item-status {
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
+}
+
+.guess-feedback.secret-egg {
+  color: #fde047;
+}
+
+/* SECRET ANSWER CARD FX */
+.prompt-card.fx-barrel-roll {
+  animation: barrelRoll360 0.95s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+@keyframes barrelRoll360 {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(0.95); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.prompt-card.fx-glitch {
+  animation: cardGlitch 0.45s steps(4) 2;
+}
+
+@keyframes cardGlitch {
+  0% { transform: translate(0, 0); box-shadow: -3px 0 #ef4444, 3px 0 #22d3ee; }
+  25% { transform: translate(-3px, 2px); box-shadow: 4px 0 #f472b6, -4px 0 #34d399; }
+  50% { transform: translate(3px, -2px); box-shadow: -4px 0 #fde047, 4px 0 #818cf8; }
+  75% { transform: translate(-2px, -1px); box-shadow: 3px 0 #ef4444, -3px 0 #22d3ee; }
+  100% { transform: translate(0, 0); }
+}
+
+.prompt-card.fx-rainbow {
+  animation: rainbowBorder 1.8s linear 2;
+}
+
+@keyframes rainbowBorder {
+  0%, 100% { border-color: #f43f5e; box-shadow: 0 0 22px rgba(244, 63, 94, 0.45); }
+  25% { border-color: #facc15; box-shadow: 0 0 22px rgba(250, 204, 21, 0.45); }
+  50% { border-color: #34d399; box-shadow: 0 0 22px rgba(52, 211, 153, 0.45); }
+  75% { border-color: #38bdf8; box-shadow: 0 0 22px rgba(56, 189, 248, 0.45); }
+}
+
   </style>
 </head>
 <body class="zone-surface" data-view-mode="panel">
@@ -1797,7 +2196,8 @@ body.full-tab .modal-stats-grid {
       </div>
 
       <div class="top-actions">
-        <button id="btn-patchnotes" class="icon-btn" type="button" title="What's New (v2.0.2)" aria-label="Patch Notes">📜</button>
+        <button id="btn-achievements" class="icon-btn icon-btn-trophy" type="button" title="Achievements" aria-label="Achievements">🏆<span id="achievements-badge" class="trophy-badge">0</span></button>
+        <button id="btn-patchnotes" class="icon-btn" type="button" title="What's New (v2.5.0)" aria-label="Patch Notes">📜</button>
         <button id="btn-sound" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
         <button id="btn-stats" class="icon-btn" type="button" title="Stats & Rules" aria-label="Stats and Rules">📊</button>
         <button id="btn-expand" class="icon-btn" type="button" title="Open in Editor Tab" aria-label="Open in Editor Tab">↗</button>
@@ -1827,6 +2227,10 @@ body.full-tab .modal-stats-grid {
           <span class="stat-label">🦐 Gems</span>
           <span id="home-gems" class="stat-value">0</span>
         </div>
+        <button id="home-achievements-pill" class="stat-pill stat-pill-btn" type="button" title="View Achievements">
+          <span class="stat-label">🏆 Trophies</span>
+          <span id="home-trophies" class="stat-value">0/64</span>
+        </button>
       </section>
 
       <section class="setup-panel">
@@ -1903,7 +2307,7 @@ body.full-tab .modal-stats-grid {
         <span id="btn-start-arrow" class="btn-arrow">↓</span>
       </button>
 
-      <p class="footer-note">100% free · 200+ deep trivia prompts · Hybrid live archive</p>
+      <p class="footer-note">100% free · 750+ deep trivia prompts · Achievements &amp; interactive worlds</p>
     </main>
 
     <!-- ACTIVE DIVE VIEW -->
@@ -2094,55 +2498,43 @@ body.full-tab .modal-stats-grid {
     <div class="modal-card patch-card">
       <div class="modal-header">
         <div class="patch-title-wrap">
-          <span class="patch-version-pill">v2.0.2</span>
-          <h2 id="patch-title">What's New (2.0.x)</h2>
+          <span class="patch-version-pill">v2.5.0</span>
+          <h2 id="patch-title">What's New (2.5.x)</h2>
         </div>
         <button id="btn-close-patch" class="icon-btn" type="button" aria-label="Close patch notes">✕</button>
       </div>
 
       <div class="modal-body patch-body">
         <div class="patch-section">
-          <div class="patch-heading">✨ v2.0.2 · Living Worlds, Sprites &amp; 314 Deep Prompts</div>
+          <div class="patch-heading">🏆 v2.5.0 · 64 Achievements &amp; 7,000m Genre Mastery</div>
           <ul class="patch-list">
-            <li><strong>314 Curated Fan-Knowledge Prompts:</strong> Expanded all categories with deeper community trivia and wider answer pools (YouTube, Marvel, DC, Hololive, Cartoons, Movies, K-Pop, Uma Musume, Coding, and more) with zero letter-count filler.</li>
-            <li><strong>Animated Genre Sprites &amp; Visual Easter Eggs:</strong> Background sea life, sky entities, and genre sprites now actively swim and fly across the scene—including official animated Pokémon sprites, Super Saiyan Goku, Titanic, Jack, Cap frozen in ice, OceanGate implosion, and Rene Baterbonia.</li>
-            <li><strong>Richer Theme Scenery:</strong> Added shooting stars, falling mountain rocks, base-camp campfire &amp; summit prayer flags, sunken reef anchors, hydrothermal vent chimneys, and a full Space Launch gantry + rocket.</li>
+            <li><strong>64 Unlockable Trophies:</strong> Track dive feats (<em>Surface Skimmer</em> for all Plankton, <em>One in a Krillion</em> for 7,000m, <em>First-Try Sniper</em> with zero misses/skips, <em>Trench Hat-Trick</em>), clickable Easter eggs, interactive background tricks, and secret gags.</li>
+            <li><strong>Genre-Themed Titles &amp; 7K Mastery Grid:</strong> Reach 5,000m in each of the 22 genres to earn custom titles (<em>Indigo Plateau Champion</em>, <em>Yagoo's Dream</em>, <em>Triple Crown Legend</em>, <em>Unanimous MVP</em>, and more), and fill all 22 slots in the live 7K Mastery Grid.</li>
           </ul>
         </div>
 
         <div class="patch-section">
-          <div class="patch-heading">🎨 v2.0.1 · Parallax Worlds &amp; Answer Audit</div>
+          <div class="patch-heading">🥚 Clickable Easter Eggs &amp; Upgraded Iron Man</div>
           <ul class="patch-list">
-            <li><strong>Living Parallax Scenery:</strong> Ocean Dive now transitions from a sandy coral reef &amp; swaying kelp to narrowing trench walls and a glowing seafloor; Space Launch rises past launchpad, clouds, curved Earth horizon, and the Moon; Mountain Hike climbs past base camp tents, snow-capped ridges, and Mount Everest's sunrise peak.</li>
-            <li><strong>Prompt &amp; Tier Cleanup:</strong> Audited all 213 prompts for zero duplicates and fixed Hololive EN/ID talent entries so only actual talents appear.</li>
+            <li><strong>Find &amp; Tap All 20 Rare Easter Eggs:</strong> Notification Easter eggs (excluding ambient wildlife) now shimmer subtly in unobstructed lanes so you can spot and click them directly in the scene to fill your 20-Egg Discovery Dex.</li>
+            <li><strong>Rebuilt Flying Iron Man &amp; Rene:</strong> Full-body crimson-and-gold armored Iron Man with glowing Arc Reactor, faceplate visor, and jet repulsors, plus supersonic Rene Baterbonia.</li>
           </ul>
         </div>
 
         <div class="patch-section">
-          <div class="patch-heading">🚀 v2.0.0 · Expedition Themes &amp; Lore Expansion</div>
-          <p class="patch-text">Switch between <strong>🌊 Ocean Dive</strong>, <strong>🚀 Space Launch</strong> (0–7,000 km Deep Space), and <strong>⛰️ Mountain Hike</strong> (0–7,000m Krillion Summit) with custom sky/terrain visuals!</p>
-        </div>
-
-        <div class="patch-section">
-          <div class="patch-heading">📚 Massive Category &amp; Lore Expansion (213+ Deep Prompts)</div>
+          <div class="patch-heading">🌊 Interactive Worlds &amp; 22 Secret Funny Answers</div>
           <ul class="patch-list">
-            <li><strong>New Categories:</strong> 💻 Coding, 🦇 DC, 🏛️ Myth &amp; Rome, 🏯 Asian History, 🎤 K-Pop, 🗺️ Geography, 🧸 Childhood, ▶️ YouTube, 🌟 Hololive, 🇵🇭 Filipino, 🎬 Movies, 📺 Cartoons, 🦸 Marvel, 🐎 Uma Musume.</li>
-            <li><strong>World Cultures &amp; General Knowledge:</strong> World now focuses on nationalities, dishes, festivals, and attire; Geography has its own dedicated pack.</li>
-            <li><strong>No More Letter-Filler Spam:</strong> Dives pull from deep, lore-rich questions (Marvel symbiotes/Mjolnir/Illuminati, Anime power systems/seiyuu/seinen, real-name aliases like <em>Victor von Doom</em> &amp; <em>Bruce Wayne</em>).</li>
+            <li><strong>Living World Reactions:</strong> Click your Submarine, Space Rocket, or Climber to ping/boost/cheer, scatter fish schools, boop deep-sea creatures, shatter falling mountain rocks, wish on stars, and poke Apex Guardians past 5,200m.</li>
+            <li><strong>22 Secret Joke Answers + Konami Code:</strong> Try funny/meme answers without losing tries (spin the card with <em>Do a Barrel Roll</em>, summon <em>MissingNo.</em> glitch, trigger the <em>Rickroll</em> riff, or enter ↑↑↓↓←→←→BA).</li>
           </ul>
         </div>
 
         <div class="patch-section">
-          <div class="patch-heading">🔎 Smarter Live Archive &amp; Rare Easter Eggs</div>
+          <div class="patch-heading">📚 759 Curated Prompts (34–38+ per Genre) &amp; Single-File Mode</div>
           <ul class="patch-list">
-            <li>Upgraded Wikipedia category matching + <strong>Jikan (MAL)</strong>, <strong>TVMaze</strong>, and <strong>iTunes</strong> live fallbacks.</li>
-            <li>Watch out for rare surprises while diving, launching, or climbing (Titanic, SpongeBob, OceanGate, Rene Baterbonia, and more!).</li>
+            <li><strong>Huge Trivia Expansion:</strong> Every single one of the 22 genres now packs 34–38 authentic fan-knowledge questions with zero letter-count filler, tightened tiering/accuracy, and improved anti-repetition even on early-ended dives.</li>
+            <li><strong>Genre Progress Emblems &amp; Standalone HTML:</strong> Custom SVG diver icons for every genre (Poké Ball, Cap's Shield, Batarang, Dragon Ball, etc.) and one-file offline <code>krillion-dive.html</code> browser download.</li>
           </ul>
-        </div>
-
-        <div class="patch-section">
-          <div class="patch-heading">✨ UI &amp; Multi-Window Sync</div>
-          <p class="patch-text">GPU-smooth revolving category slider, polished score pills &amp; animations, and automatic cross-window stats syncing.</p>
         </div>
 
         <button id="btn-close-patch-cta" class="primary-btn" type="button">Let's Play! 🦐</button>
@@ -2150,13 +2542,54 @@ body.full-tab .modal-stats-grid {
     </div>
   </div>
 
+  <!-- ACHIEVEMENTS MODAL -->
+  <div id="achievements-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ach-modal-title">
+    <div class="modal-card ach-card">
+      <div class="modal-header">
+        <div class="patch-title-wrap">
+          <h2 id="ach-modal-title">🏆 Achievements</h2>
+          <span id="ach-summary-pill" class="patch-version-pill">0 / 64 (0%)</span>
+        </div>
+        <button id="btn-close-achievements" class="icon-btn" type="button" aria-label="Close achievements">✕</button>
+      </div>
+
+      <div class="modal-body ach-modal-body">
+        <div class="ach-progress-track" aria-hidden="true">
+          <div id="ach-progress-fill" class="ach-progress-fill"></div>
+        </div>
+
+        <div id="ach-tabs" class="ach-tabs" role="tablist" aria-label="Achievement Categories">
+          <button class="ach-tab active" data-ach-tab="all" type="button">All</button>
+          <button class="ach-tab" data-ach-tab="dive" type="button">Dive</button>
+          <button class="ach-tab" data-ach-tab="genres" type="button">Genres &amp; 7K</button>
+          <button class="ach-tab" data-ach-tab="eggs" type="button">Easter Eggs</button>
+          <button class="ach-tab" data-ach-tab="interactive" type="button">World</button>
+          <button class="ach-tab" data-ach-tab="secret" type="button">Secrets</button>
+        </div>
+
+        <div id="ach-extra-panel" class="ach-extra-panel hidden"></div>
+        <div id="ach-list" class="ach-list"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="easter-egg-stage" class="easter-egg-stage" aria-hidden="true"></div>
+  <div id="egg-hit-layer" class="egg-hit-layer"></div>
 
   <div id="easter-egg-toast" class="easter-egg-toast hidden" role="status" aria-live="polite">
     <span id="easter-egg-icon" class="easter-egg-icon">🚢</span>
     <div>
       <div class="easter-egg-tag">RARE ENCOUNTER!</div>
       <div id="easter-egg-text">Sonar ping: Is that the Titanic down here?</div>
+    </div>
+  </div>
+
+  <div id="ach-toast" class="ach-toast hidden" role="status" aria-live="polite">
+    <span id="ach-toast-icon" class="ach-toast-icon">🏆</span>
+    <div class="ach-toast-body">
+      <div class="ach-toast-tag">ACHIEVEMENT UNLOCKED!</div>
+      <div id="ach-toast-title" class="ach-toast-title">First Splash</div>
+      <div id="ach-toast-desc" class="ach-toast-desc">Complete your very first dive.</div>
     </div>
   </div>
 
@@ -38509,6 +38942,20 @@ body.full-tab .modal-stats-grid {
     ].join("\n");
   }
 
+  const DEFAULT_BG_INTERACTIONS = {
+    total: 0,
+    fishScattered: 0,
+    deepCreaturePoked: 0,
+    vehicleBooped: 0,
+    apexPoked: 0,
+    starWished: 0,
+    rockSmashed: 0,
+    birdSpooked: 0,
+    satellitePinged: 0,
+    planetPoked: 0,
+    bubblePopped: 0
+  };
+
   const DEFAULT_DATA = {
     totalDives: 0,
     bestDepth: 0,
@@ -38525,6 +38972,25 @@ body.full-tab .modal-stats-grid {
     },
     recentPromptIds: [],
     history: [],
+    genreBestDepth: {},
+    genreDives: {},
+    themeDives: {
+      ocean: 0,
+      space: 0,
+      mountain: 0
+    },
+    achievements: {},
+    foundEasterEggs: [],
+    secretAnswersFound: [],
+    bgInteractions: { ...DEFAULT_BG_INTERACTIONS },
+    perfectOneTryDives: 0,
+    allPlanktonDives: 0,
+    allKrillionDives: 0,
+    dailyDivesCompleted: 0,
+    reverseDivesCompleted: 0,
+    bestReverseDepth: 0,
+    bestClassic25Depth: 0,
+    maxKrillionStreak: 0,
     settings: {
       timerSeconds: 25,
       muted: false,
@@ -38549,6 +39015,21 @@ body.full-tab .modal-stats-grid {
       tierCounts: Object.assign(base.tierCounts, saved.tierCounts || {}),
       recentPromptIds: Array.isArray(saved.recentPromptIds) ? saved.recentPromptIds : [],
       history: Array.isArray(saved.history) ? saved.history : [],
+      genreBestDepth: saved.genreBestDepth && typeof saved.genreBestDepth === "object" ? { ...saved.genreBestDepth } : {},
+      genreDives: saved.genreDives && typeof saved.genreDives === "object" ? { ...saved.genreDives } : {},
+      themeDives: Object.assign(base.themeDives, saved.themeDives && typeof saved.themeDives === "object" ? saved.themeDives : {}),
+      achievements: saved.achievements && typeof saved.achievements === "object" ? { ...saved.achievements } : {},
+      foundEasterEggs: Array.isArray(saved.foundEasterEggs) ? [...new Set(saved.foundEasterEggs)] : [],
+      secretAnswersFound: Array.isArray(saved.secretAnswersFound) ? [...new Set(saved.secretAnswersFound)] : [],
+      bgInteractions: Object.assign(base.bgInteractions, saved.bgInteractions && typeof saved.bgInteractions === "object" ? saved.bgInteractions : {}),
+      perfectOneTryDives: Number(saved.perfectOneTryDives) || 0,
+      allPlanktonDives: Number(saved.allPlanktonDives) || 0,
+      allKrillionDives: Number(saved.allKrillionDives) || 0,
+      dailyDivesCompleted: Number(saved.dailyDivesCompleted) || 0,
+      reverseDivesCompleted: Number(saved.reverseDivesCompleted) || 0,
+      bestReverseDepth: Number(saved.bestReverseDepth) || 0,
+      bestClassic25Depth: Number(saved.bestClassic25Depth) || 0,
+      maxKrillionStreak: Number(saved.maxKrillionStreak) || 0,
       settings: Object.assign(base.settings, saved.settings || {})
     };
   }
@@ -38669,17 +39150,62 @@ body.full-tab .modal-stats-grid {
     if (diveResult.totalDepth > next.bestDepth) {
       next.bestDepth = diveResult.totalDepth;
     }
+
+    const themeKey = diveResult.theme || (next.settings && next.settings.expeditionTheme) || "ocean";
+    if (themeKey === "ocean" || themeKey === "space" || themeKey === "mountain") {
+      next.themeDives[themeKey] = (next.themeDives[themeKey] || 0) + 1;
+    }
+
+    if (diveResult.mode === "daily") {
+      next.dailyDivesCompleted += 1;
+    } else if (diveResult.mode === "reverse") {
+      next.reverseDivesCompleted += 1;
+      if (diveResult.totalDepth > next.bestReverseDepth) {
+        next.bestReverseDepth = diveResult.totalDepth;
+      }
+    } else if (diveResult.category && diveResult.category !== "all") {
+      const cat = diveResult.category;
+      next.genreDives[cat] = (next.genreDives[cat] || 0) + 1;
+      next.genreBestDepth[cat] = Math.max(next.genreBestDepth[cat] || 0, diveResult.totalDepth || 0);
+    }
+
+    if (Number(diveResult.timerSeconds) === 25 && diveResult.totalDepth > next.bestClassic25Depth) {
+      next.bestClassic25Depth = diveResult.totalDepth;
+    }
+
+    const results = Array.isArray(diveResult.results) ? diveResult.results : [];
+    let krillStreak = 0;
+    let bestDiveStreak = 0;
     const newRecent = next.recentPromptIds.slice();
-    for (const r of diveResult.results) {
+    for (const r of results) {
       const tKey = r.tier ? r.tier.key : "missed";
       next.tierCounts[tKey] = (next.tierCounts[tKey] || 0) + 1;
-      if (tKey === "krillion") next.krillionCount += 1;
+      if (tKey === "krillion") {
+        next.krillionCount += 1;
+        krillStreak += 1;
+        if (krillStreak > bestDiveStreak) bestDiveStreak = krillStreak;
+      } else {
+        krillStreak = 0;
+      }
       if (r.promptId) {
         const idx = newRecent.indexOf(r.promptId);
         if (idx !== -1) newRecent.splice(idx, 1);
         newRecent.push(r.promptId);
       }
     }
+    if (bestDiveStreak > next.maxKrillionStreak) {
+      next.maxKrillionStreak = bestDiveStreak;
+    }
+    if (results.length >= 7 && results.every(r => r.tier && r.tier.key === "plankton")) {
+      next.allPlanktonDives += 1;
+    }
+    if (results.length >= 7 && results.every(r => r.tier && r.tier.key === "krillion")) {
+      next.allKrillionDives += 1;
+    }
+    if (results.length >= 7 && results.every(r => !r.skipped && r.tier && r.tier.key !== "missed" && (r.tries || 0) === 0)) {
+      next.perfectOneTryDives += 1;
+    }
+
     // Keep recent memory capped at 400 so the 760+ prompt library cycles cleanly without repeats
     next.recentPromptIds = newRecent.slice(-400);
 
@@ -38687,8 +39213,8 @@ body.full-tab .modal-stats-grid {
       mode: diveResult.mode,
       dateStr: diveResult.dateStr,
       totalDepth: diveResult.totalDepth,
-      zoneName: getOceanZone(diveResult.totalDepth).name,
-      emojis: diveResult.results.map(r => (r.tier ? r.tier.emoji : TIERS.missed.emoji)).join("")
+      zoneName: getExpeditionZone(diveResult.totalDepth, themeKey).name,
+      emojis: results.map(r => (r.tier ? r.tier.emoji : TIERS.missed.emoji)).join("")
     });
     next.history = next.history.slice(0, 15);
     return next;
@@ -40077,6 +40603,39 @@ body.full-tab .modal-stats-grid {
       playTone(494, 0.14, "sine", 0.07, 0.09);
       playTone(587, 0.14, "sine", 0.07, 0.18);
       playTone(784, 0.32, "sine", 0.09, 0.27);
+    },
+
+    playAchievement() {
+      if (muted) return;
+      playTone(523.25, 0.1, "triangle", 0.08, 0);
+      playTone(659.25, 0.1, "triangle", 0.08, 0.08);
+      playTone(783.99, 0.12, "triangle", 0.085, 0.16);
+      playTone(1046.5, 0.32, "sine", 0.095, 0.24);
+    },
+
+    playEggFound() {
+      if (muted) return;
+      playTone(659.25, 0.09, "sine", 0.07, 0);
+      playTone(880, 0.09, "sine", 0.07, 0.07);
+      playTone(1174.66, 0.12, "sine", 0.08, 0.14);
+      playTone(1567.98, 0.24, "triangle", 0.07, 0.21);
+    },
+
+    playSonarPing() {
+      if (muted) return;
+      playTone(1180, 0.24, "sine", 0.06, 0);
+      playTone(880, 0.22, "sine", 0.035, 0.12);
+    },
+
+    playRickroll() {
+      if (muted) return;
+      playTone(587.33, 0.12, "triangle", 0.07, 0);
+      playTone(659.25, 0.12, "triangle", 0.07, 0.12);
+      playTone(783.99, 0.12, "triangle", 0.07, 0.24);
+      playTone(659.25, 0.12, "triangle", 0.07, 0.36);
+      playTone(987.77, 0.18, "triangle", 0.08, 0.48);
+      playTone(987.77, 0.18, "triangle", 0.08, 0.68);
+      playTone(880, 0.28, "triangle", 0.08, 0.88);
     }
   };
 })();
@@ -40185,6 +40744,9 @@ body.full-tab .modal-stats-grid {
     let canvas = null;
     let ctx = null;
     let stageEl = null;
+    let eggHitLayerEl = null;
+    let onEasterEggClick = null;
+    let onBackgroundInteract = null;
     let getState = () => ({ targetDepth: 0, theme: "ocean", category: "all", waterRgb: "34, 211, 238", isDivingDescent: false });
 
     let cameraDepth = 0;
@@ -40198,6 +40760,14 @@ body.full-tab .modal-stats-grid {
     let missFlash = 0;
     let speedLineFlash = 0;
     let typePulse = 0;
+    let subBoost = 0;
+    let rocketBoost = 0;
+    let climberCheer = 0;
+    let apexFlash = 0;
+    let subPos = null;
+    let rocketPos = null;
+    let climberPos = null;
+    let apexPos = null;
 
     const particles = [];
     const ripples = [];
@@ -40208,6 +40778,7 @@ body.full-tab .modal-stats-grid {
     const genrePetals = [];
     const activeEvents = [];
     const animatedActors = [];
+    const floatingPops = [];
     let apexGuardianEl = null;
     let apexGuardianKey = "";
 
@@ -40352,6 +40923,58 @@ body.full-tab .modal-stats-grid {
       }
     }
 
+    function addFloatingPop(x, y, text, rgb = "254, 240, 138") {
+      if (floatingPops.length >= 16) floatingPops.shift();
+      floatingPops.push({ x, y, text, rgb, life: 1 });
+    }
+
+    function createEggHitTarget(eggKind, hitRadius) {
+      if (!eggHitLayerEl) return null;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "egg-hit-target";
+      btn.dataset.eggKind = eggKind;
+      btn.setAttribute("aria-label", "Inspect rare anomaly");
+      const d = Math.max(54, Math.round((hitRadius || 32) * 2));
+      btn.style.width = `${d}px`;
+      btn.style.height = `${d}px`;
+      btn._hitDiameter = d;
+      eggHitLayerEl.appendChild(btn);
+      return btn;
+    }
+
+    function collectEasterEgg(entity) {
+      if (!entity || entity.collected) return;
+      entity.collected = true;
+      if (entity.hitBtn) {
+        entity.hitBtn.remove();
+        entity.hitBtn = null;
+      }
+      const x = entity._hitX || (canvas ? canvas.width * 0.5 : 240);
+      const y = entity._hitY || (canvas ? canvas.height * 0.4 : 240);
+      spawnSparks(x, y, 28, "250, 204, 21", 1.75);
+      ripples.push({ x, y, r: 8, maxR: 110, life: 1, rgb: "250, 204, 21", theme: "space" });
+      addFloatingPop(x, y - 16, "✨ FOUND!", "254, 240, 138");
+      if (typeof onEasterEggClick === "function") {
+        onEasterEggClick(entity.eggKind, x, y);
+      }
+    }
+
+    function syncEggHitbox(entity, x, y) {
+      if (!entity || !entity.isEasterEgg) return;
+      entity._hitX = x;
+      entity._hitY = y;
+      if (!entity.hitBtn || entity.collected) return;
+      const half = (entity.hitBtn._hitDiameter || 64) * 0.5;
+      entity.hitBtn.style.transform = `translate3d(${(x - half).toFixed(1)}px, ${(y - half).toFixed(1)}px, 0)`;
+    }
+
+    function pickUnclutteredYFrac() {
+      return Math.random() > 0.5
+        ? (0.11 + Math.random() * 0.13)
+        : (0.76 + Math.random() * 0.13);
+    }
+
     function spawnAnimatedActor(spriteKey, opts = {}) {
       if (!stageEl || !SPRITE_URLS[spriteKey]) return;
       const dir = opts.dir || (Math.random() > 0.5 ? 1 : -1);
@@ -40364,6 +40987,8 @@ body.full-tab .modal-stats-grid {
       el.style.width = `${size}px`;
       el.style.height = `${size}px`;
       stageEl.appendChild(el);
+      const isEasterEgg = Boolean(opts.isEasterEgg && opts.eggKind);
+      const hitRadius = opts.hitRadius || Math.max(32, size * 0.52);
       const actor = {
         el,
         spriteKey,
@@ -40371,16 +40996,34 @@ body.full-tab .modal-stats-grid {
         bornAt: performance.now(),
         dur,
         size,
-        yFrac: opts.yFrac !== undefined ? opts.yFrac : (0.18 + Math.random() * 0.58),
+        yFrac: opts.yFrac !== undefined ? opts.yFrac : (isEasterEgg ? pickUnclutteredYFrac() : (0.18 + Math.random() * 0.58)),
         amp: opts.amp !== undefined ? opts.amp : (28 + Math.random() * 34),
         freq: opts.freq !== undefined ? opts.freq : (1.5 + Math.random() * 1.2),
         trailRgb: opts.trailRgb || "186, 230, 253",
         trailKind: opts.trailKind || "wind",
         opacity: opts.opacity || 0.85,
+        isEasterEgg,
+        eggKind: opts.eggKind || "",
+        collected: false,
+        hitBtn: null,
+        _hitX: 0,
+        _hitY: 0,
         dead: false
       };
+      if (isEasterEgg) {
+        const hitBtn = createEggHitTarget(actor.eggKind, hitRadius);
+        if (hitBtn) {
+          hitBtn.addEventListener("pointerdown", (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            collectEasterEgg(actor);
+          });
+          actor.hitBtn = hitBtn;
+        }
+      }
       el.onerror = () => {
         el.remove();
+        if (actor.hitBtn) actor.hitBtn.remove();
         actor.dead = true;
       };
       animatedActors.push(actor);
@@ -40446,44 +41089,88 @@ body.full-tab .modal-stats-grid {
     function triggerEasterEgg(kind) {
       if (!kind) return;
       if (kind === "shiny_magikarp") {
-        spawnAnimatedActor("poke_magikarp_shiny", { dur: 14500, size: 48, amp: 28, freq: 2.0, trailRgb: "250, 204, 21", trailKind: "spark", opacity: 0.96 });
+        spawnAnimatedActor("poke_magikarp_shiny", {
+          isEasterEgg: true, eggKind: kind, hitRadius: 36,
+          dur: 17500, size: 52, amp: 26, freq: 1.8, trailRgb: "250, 204, 21", trailKind: "spark", opacity: 0.96
+        });
         return;
       }
       if (kind === "rayquaza") {
-        spawnAnimatedActor("poke_rayquaza_shiny", { dur: 17500, size: 168, amp: 40, freq: 1.1, trailRgb: "250, 204, 21", trailKind: "aura", opacity: 0.96 });
+        spawnAnimatedActor("poke_rayquaza_shiny", {
+          isEasterEgg: true, eggKind: kind, hitRadius: 72,
+          dur: 20000, size: 168, amp: 38, freq: 1.0, trailRgb: "250, 204, 21", trailKind: "aura", opacity: 0.96
+        });
         return;
       }
       if (kind === "articuno") {
-        spawnAnimatedActor("poke_articuno", { dur: 16000, size: 96, amp: 32, freq: 1.0, trailRgb: "125, 211, 252", trailKind: "ice", opacity: 0.96 });
+        spawnAnimatedActor("poke_articuno", {
+          isEasterEgg: true, eggKind: kind, hitRadius: 48,
+          dur: 18500, size: 96, amp: 30, freq: 1.0, trailRgb: "125, 211, 252", trailKind: "ice", opacity: 0.96
+        });
         return;
       }
       const durMap = {
-        leviathan: 18500,
-        cthulhu: 16500,
-        oceangate: 14500,
-        titanic: 18500,
-        spongebob: 15500,
-        capice: 18000,
-        rene: 11000,
-        ufo_cow: 16000,
-        ironman: 12500,
-        superman_laser: 14500,
-        goku_ssj: 13500,
-        flash_race: 9500,
-        naruto_run: 11500,
-        skyrimhorse: 14500,
-        goat: 12500,
-        amongus: 16500,
-        roadster: 16500
+        leviathan: 21000,
+        cthulhu: 18500,
+        oceangate: 16500,
+        titanic: 20000,
+        spongebob: 17500,
+        capice: 20000,
+        rene: 14500,
+        ufo_cow: 18500,
+        ironman: 16000,
+        superman_laser: 17000,
+        goku_ssj: 16500,
+        flash_race: 13500,
+        naruto_run: 15000,
+        skyrimhorse: 17000,
+        goat: 15500,
+        amongus: 18500,
+        roadster: 18500
       };
-      activeEvents.push({
+      const radiusMap = {
+        leviathan: 48,
+        cthulhu: 56,
+        oceangate: 38,
+        titanic: 58,
+        spongebob: 42,
+        capice: 44,
+        rene: 38,
+        ufo_cow: 46,
+        ironman: 44,
+        superman_laser: 42,
+        goku_ssj: 42,
+        flash_race: 38,
+        naruto_run: 38,
+        skyrimhorse: 38,
+        goat: 36,
+        amongus: 36,
+        roadster: 40
+      };
+      const ev = {
         kind,
+        eggKind: kind,
+        isEasterEgg: true,
+        collected: false,
         bornAt: performance.now(),
-        dur: durMap[kind] || 12000,
+        dur: durMap[kind] || 15000,
         dir: Math.random() > 0.5 ? 1 : -1,
-        yFrac: 0.24 + Math.random() * 0.44,
-        imploded: false
-      });
+        yFrac: pickUnclutteredYFrac(),
+        imploded: false,
+        hitBtn: null,
+        _hitX: 0,
+        _hitY: 0
+      };
+      const hitBtn = createEggHitTarget(kind, radiusMap[kind] || 38);
+      if (hitBtn) {
+        hitBtn.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          collectEasterEgg(ev);
+        });
+        ev.hitBtn = hitBtn;
+      }
+      activeEvents.push(ev);
     }
 
     function getOpenCorridors(w, h) {
@@ -40508,15 +41195,17 @@ body.full-tab .modal-stats-grid {
     function drawOceanSubmarine(w, h, time, waterRgb, pxOff, velocity) {
       const sx = getOpenCorridors(w, h).leftX + pxOff * 0.35 + Math.sin(time * 0.0018) * 6;
       const sy = h * 0.56 + Math.cos(time * 0.0022) * 8;
-      const pitch = Math.min(0.45, 0.08 + Math.min(28, velocity) * 0.012);
+      subPos = { x: sx, y: sy };
+      const boostVel = velocity + subBoost * 24;
+      const pitch = Math.min(0.45, 0.08 + Math.min(28, boostVel) * 0.012);
       const depthDark = Math.min(1, cameraDepth / 3600);
 
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(pitch);
 
-      // Searchlight cone strengthens as the sub dives deeper
-      const beamAlpha = 0.09 + depthDark * 0.19;
+      // Searchlight cone strengthens as the sub dives deeper or when pinged
+      const beamAlpha = 0.09 + depthDark * 0.19 + subBoost * 0.22;
       const beam = ctx.createLinearGradient(20, 0, 145, 18);
       beam.addColorStop(0, `rgba(224, 242, 254, ${beamAlpha.toFixed(2)})`);
       beam.addColorStop(1, "rgba(224, 242, 254, 0)");
@@ -40583,11 +41272,16 @@ body.full-tab .modal-stats-grid {
     }
 
     function drawSpaceRocket(w, h, time, waterRgb, pxOff, velocity) {
-      if (cameraDepth <= 45) return;
+      if (cameraDepth <= 45) {
+        rocketPos = null;
+        return;
+      }
       const appear = Math.min(1, (cameraDepth - 45) / 75);
-      const rumble = Math.min(0.9, velocity * 0.03 + warpBoost * 0.5);
+      const boostVel = velocity + rocketBoost * 34;
+      const rumble = Math.min(0.9, boostVel * 0.03 + warpBoost * 0.5);
       const rx = getOpenCorridors(w, h).leftX + pxOff * 0.35 + Math.sin(time * 0.022) * rumble;
       const ry = h * 0.56 + Math.sin(time * 0.0014) * 6 + Math.cos(time * 0.027) * rumble * 0.6;
+      rocketPos = { x: rx, y: ry };
       const sway = Math.sin(time * 0.0011) * 0.035;
       const stage2 = cameraDepth >= 1800;
 
@@ -40597,7 +41291,7 @@ body.full-tab .modal-stats-grid {
       ctx.rotate(sway);
 
       // Thruster flame plume
-      const flameLen = (18 + Math.min(34, velocity * 0.85 + warpBoost * 18)) * (0.85 + Math.sin(time * 0.016) * 0.15);
+      const flameLen = (18 + Math.min(42, boostVel * 0.85 + warpBoost * 18)) * (0.85 + Math.sin(time * 0.016) * 0.15);
       const outerGrad = ctx.createLinearGradient(0, 18, 0, 18 + flameLen);
       outerGrad.addColorStop(0, stage2 ? "rgba(56, 189, 248, 0.95)" : "rgba(251, 146, 60, 0.95)");
       outerGrad.addColorStop(0.55, stage2 ? "rgba(167, 139, 250, 0.72)" : "rgba(239, 68, 68, 0.72)");
@@ -40660,10 +41354,11 @@ body.full-tab .modal-stats-grid {
     }
 
     function drawMountainClimber(w, h, time, cliffW, cliffScroll, pxOff, velocity) {
-      const cy = h * 0.54;
+      const cy = h * 0.54 - climberCheer * 6;
       const jag = Math.sin((cy - cliffScroll) * 0.036) * 16 + Math.cos((cy - cliffScroll) * 0.082) * 8;
       const wallX = cliffW + jag + pxOff * 0.4;
-      const climbCycle = cameraDepth * 0.045 + time * (0.0007 + Math.min(0.004, velocity * 0.00025));
+      climberPos = { x: wallX + 6, y: cy };
+      const climbCycle = cameraDepth * 0.045 + time * (0.0007 + Math.min(0.006, (velocity + climberCheer * 18) * 0.00025));
       const armSwing = Math.sin(climbCycle) * 5.5;
       const legSwing = Math.cos(climbCycle) * 4.5;
 
@@ -40961,12 +41656,20 @@ body.full-tab .modal-stats-grid {
 
       for (const c of deepCreatures) {
         const sy = h * 0.42 + (c.depth - cameraDepth) * pxPerMeter;
-        if (sy < -85 || sy > h + 85) continue;
+        if (sy < -85 || sy > h + 85) {
+          c._visible = false;
+          continue;
+        }
         const span = w + 160;
-        let cx = (w * c.xFrac + time * 0.014 * c.speed * c.dir) % span;
+        const speedMult = 1 + (c.spook || 0) * 3.5;
+        let cx = (w * c.xFrac + time * 0.014 * c.speed * c.dir * speedMult + (c.nudgeX || 0)) % span;
         if (cx < -80) cx += span;
         if (cx > w + 80) cx -= span;
         const bob = Math.sin(time * 0.0011 + c.depth) * 9;
+        c._sx = cx;
+        c._sy = sy + bob;
+        c._visible = true;
+        c.spook = (c.spook || 0) * 0.94;
         ctx.save();
         ctx.translate(cx, sy + bob);
         ctx.scale(c.dir * c.scale, c.scale);
@@ -41293,11 +41996,18 @@ body.full-tab .modal-stats-grid {
 
       for (const c of spaceObjects) {
         const sy = h * 0.65 - (c.depth - cameraDepth) * pxPerMeter;
-        if (sy < -90 || sy > h + 90) continue;
+        if (sy < -90 || sy > h + 90) {
+          c._visible = false;
+          continue;
+        }
         const span = w + 140;
-        let x = c.dir !== 0 ? (w * c.xFrac + time * 0.012 * c.speed * c.dir) % span : w * c.xFrac + pxOff * 0.35;
+        let x = c.dir !== 0 ? (w * c.xFrac + time * 0.012 * c.speed * c.dir + (c.nudgeX || 0)) % span : w * c.xFrac + pxOff * 0.35;
         if (x < -70) x += span;
         if (x > w + 70) x -= span;
+        c._sx = x;
+        c._sy = sy;
+        c._visible = true;
+        c.spook = (c.spook || 0) * 0.94;
         ctx.save();
         ctx.translate(x, sy);
         if (c.kind === "flock") {
@@ -41553,13 +42263,21 @@ body.full-tab .modal-stats-grid {
 
       for (const fl of mountainFlocks) {
         const sy = h * 0.65 - (fl.depth - cameraDepth) * pxPerMeter;
-        if (sy < -80 || sy > h + 80) continue;
+        if (sy < -80 || sy > h + 80) {
+          fl._visible = false;
+          continue;
+        }
         const span = w + 140;
-        let x = (w * fl.xFrac + time * 0.016 * fl.speed * fl.dir) % span;
+        let x = (w * fl.xFrac + time * 0.016 * fl.speed * fl.dir + (fl.nudgeX || 0)) % span;
         if (x < -70) x += span;
         if (x > w + 70) x -= span;
+        const flY = sy + Math.sin(time * 0.001 + fl.depth) * 10 - (fl.spook || 0) * 18;
+        fl._sx = x;
+        fl._sy = flY;
+        fl._visible = true;
+        fl.spook = (fl.spook || 0) * 0.93;
         ctx.save();
-        ctx.translate(x, sy + Math.sin(time * 0.001 + fl.depth) * 10);
+        ctx.translate(x, flY);
         ctx.strokeStyle = "rgba(226, 232, 240, 0.72)";
         ctx.lineWidth = fl.kind === "eagle" ? 2.4 : 1.7;
         for (let b = 0; b < fl.count; b++) {
@@ -41839,8 +42557,9 @@ body.full-tab .modal-stats-grid {
       for (let i = animatedActors.length - 1; i >= 0; i--) {
         const a = animatedActors[i];
         const t = (time - a.bornAt) / a.dur;
-        if (a.dead || t >= 1) {
+        if (a.dead || a.collected || t >= 1) {
           a.el.remove();
+          if (a.hitBtn) a.hitBtn.remove();
           animatedActors.splice(i, 1);
           continue;
         }
@@ -41853,6 +42572,7 @@ body.full-tab .modal-stats-grid {
         const scaleX = a.dir === 1 ? -1 : 1;
         a.el.style.opacity = (fade * a.opacity).toFixed(3);
         a.el.style.transform = `translate3d(${(x - a.size * 0.5).toFixed(1)}px, ${(y - a.size * 0.5).toFixed(1)}px, 0) scaleX(${scaleX}) rotate(${bankDeg.toFixed(1)}deg)`;
+        syncEggHitbox(a, x, y);
 
         if (Math.random() < 0.22) {
           fxSparks.push({
@@ -42045,6 +42765,7 @@ body.full-tab .modal-stats-grid {
     function updateApexGuardian(w, h, time, theme, cat, pxOff, waterRgb) {
       const active = cameraDepth > 5200;
       if (!active) {
+        apexPos = null;
         if (apexGuardianEl) {
           apexGuardianEl.style.opacity = "0";
           apexGuardianEl.style.display = "none";
@@ -42069,7 +42790,8 @@ body.full-tab .modal-stats-grid {
       const sumT = Math.min(1, (cameraDepth - 5200) / 1600);
       const peakY = h - Math.min(1, Math.max(0, (cameraDepth - 5500) / 1500)) * (h * 0.28);
       const gx = corridors.rightX + pxOff * 0.22 + Math.sin(time * 0.00075) * 10;
-      const gy = corridors.apexY(theme, peakY) + Math.sin(time * 0.0012) * 5;
+      const gy = corridors.apexY(theme, peakY) + Math.sin(time * 0.0012) * 5 - apexFlash * 8;
+      apexPos = { x: gx, y: gy };
 
       const themeSprites = spriteMap[cat];
       const spec = themeSprites ? (themeSprites[theme] || themeSprites.mountain) : null;
@@ -42148,19 +42870,25 @@ body.full-tab .modal-stats-grid {
     }
 
     function drawActiveEvents(w, h, time, waterRgb) {
+      const corridors = getOpenCorridors(w, h);
       for (let i = activeEvents.length - 1; i >= 0; i--) {
         const ev = activeEvents[i];
         const t = (time - ev.bornAt) / ev.dur;
-        if (t >= 1) {
+        if (ev.collected || t >= 1) {
+          if (ev.hitBtn) ev.hitBtn.remove();
           activeEvents.splice(i, 1);
           continue;
         }
         const dir = ev.dir;
+        let hitX = w * 0.5;
+        let hitY = ev.yFrac * h;
         ctx.save();
         if (ev.kind === "leviathan") {
           const fade = t < 0.14 ? t / 0.14 : t > 0.84 ? (1 - t) / 0.16 : 1;
           const headX = dir === 1 ? (-0.18 + t * 1.38) * w : (1.18 - t * 1.38) * w;
           const headY = ev.yFrac * h + Math.sin(t * Math.PI * 3.2) * 38;
+          hitX = headX;
+          hitY = headY;
           ctx.globalAlpha = Math.max(0, Math.min(1, fade * 0.9));
           const segCount = 18;
           const pts = [];
@@ -42256,6 +42984,9 @@ body.full-tab .modal-stats-grid {
         } else if (ev.kind === "cthulhu") {
           const rise = t < 0.2 ? t / 0.2 : t > 0.8 ? (1 - t) / 0.2 : 1;
           const blink = Math.sin(time * 0.0025) > -0.75 ? 1 : 0.1;
+          const mainX = dir === 1 ? corridors.leftX : corridors.rightX;
+          hitX = mainX;
+          hitY = h - h * 0.26 * rise;
           ctx.save();
           ctx.globalAlpha = rise * 0.55;
           ctx.fillStyle = "#ef4444";
@@ -42286,6 +43017,8 @@ body.full-tab .modal-stats-grid {
         } else if (ev.kind === "oceangate") {
           const sx = dir === 1 ? (-0.1 + Math.min(t, 0.55) * 1.1) * w : (1.1 - Math.min(t, 0.55) * 1.1) * w;
           const sy = ev.yFrac * h + Math.sin(time * 0.004) * 8;
+          hitX = sx;
+          hitY = sy;
           if (t < 0.55) {
             ctx.translate(sx, sy);
             ctx.scale(dir, 1);
@@ -42320,7 +43053,9 @@ body.full-tab .modal-stats-grid {
           }
         } else if (ev.kind === "spongebob") {
           const pxS = dir === 1 ? (-0.15 + t * 1.32) * w : (1.15 - t * 1.32) * w;
-          const pyS = h * 0.76 + Math.sin(time * 0.01) * 5;
+          const pyS = h * 0.82 + Math.sin(time * 0.01) * 5;
+          hitX = pxS;
+          hitY = pyS - 8;
           ctx.translate(pxS, pyS);
           ctx.scale(dir, 1);
           if (Math.random() < 0.5) {
@@ -42347,9 +43082,13 @@ body.full-tab .modal-stats-grid {
           ctx.fill();
         } else if (ev.kind === "titanic") {
           const fade = t < 0.18 ? t / 0.18 : t > 0.8 ? (1 - t) / 0.2 : 1;
-          const tx = w * 0.5 + (dir * (t - 0.5) * 90);
-          const ty = h * (0.28 + t * 0.42);
-          ctx.globalAlpha = fade * 0.78;
+          const tx = corridors.isWide
+            ? (dir === 1 ? corridors.leftX : corridors.rightX) + (t - 0.5) * 40
+            : w * 0.5 + (dir * (t - 0.5) * 90);
+          const ty = h * (0.2 + t * 0.52);
+          hitX = tx;
+          hitY = ty;
+          ctx.globalAlpha = fade * 0.82;
           ctx.translate(tx, ty);
           ctx.rotate((-0.24 - t * 0.14) * dir);
           ctx.scale(dir, 1);
@@ -42381,13 +43120,15 @@ body.full-tab .modal-stats-grid {
           }
         } else if (ev.kind === "capice") {
           const fade = t < 0.15 ? t / 0.15 : t > 0.82 ? (1 - t) / 0.18 : 1;
-          const cx = w * (dir === 1 ? 0.16 : 0.84);
+          const cx = corridors.isWide ? (dir === 1 ? corridors.leftX : corridors.rightX) : w * (dir === 1 ? 0.16 : 0.84);
           const cy = h * (0.24 + t * 0.48);
-          ctx.globalAlpha = fade * 0.86;
+          hitX = cx;
+          hitY = cy;
+          ctx.globalAlpha = fade * 0.88;
           ctx.translate(cx, cy);
           ctx.rotate(Math.sin(time * 0.0015) * 0.12);
           ctx.fillStyle = "rgba(186, 230, 253, 0.38)";
-          ctx.strokeStyle = "rgba(224, 242, 254, 0.82)";
+          ctx.strokeStyle = "rgba(224, 242, 254, 0.86)";
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(-26, -32);
@@ -42399,35 +43140,157 @@ body.full-tab .modal-stats-grid {
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
-          const cap = getImg("cap");
-          if (cap) ctx.drawImage(cap, -20, -20, 40, 40);
+          ctx.fillStyle = "#1d4ed8";
+          ctx.beginPath();
+          ctx.arc(0, -10, 11, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = "900 10px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("A", 0, -12);
+          ctx.fillStyle = "#dc2626";
+          ctx.beginPath();
+          ctx.arc(0, 8, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.arc(0, 8, 11.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#dc2626";
+          ctx.beginPath();
+          ctx.arc(0, 8, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#1d4ed8";
+          ctx.beginPath();
+          ctx.arc(0, 8, 4.5, 0, Math.PI * 2);
+          ctx.fill();
           if (Math.random() < 0.3) {
             fxSparks.push({ x: cx + (Math.random() - 0.5) * 40, y: cy + 28, vx: 0, vy: 0.5, r: 2.2, life: 0.85, decay: 0.02, rgb: "224, 242, 254" });
           }
         } else if (ev.kind === "ironman") {
           const ix = dir === 1 ? (-0.15 + t * 1.35) * w : (1.15 - t * 1.35) * w;
-          const iy = ev.yFrac * h - Math.sin(t * Math.PI) * 65;
-          if (Math.random() < 0.35) {
-            fxSparks.push({ x: ix - dir * 18, y: iy + (Math.random() - 0.5) * 8, vx: -dir * 1.4, vy: (Math.random() - 0.5) * 0.4, r: 2.8, life: 0.9, decay: 0.018, rgb: "125, 211, 252" });
+          const iy = ev.yFrac * h - Math.sin(t * Math.PI) * 52;
+          hitX = ix;
+          hitY = iy;
+          if (Math.random() < 0.48) {
+            fxSparks.push({ x: ix - dir * 32, y: iy + (Math.random() - 0.5) * 10, vx: -dir * 1.6, vy: (Math.random() - 0.5) * 0.4, r: 2.8, life: 0.9, decay: 0.02, rgb: "125, 211, 252" });
           }
           ctx.translate(ix, iy);
           ctx.scale(dir, 1);
-          const jet = ctx.createLinearGradient(-110, 0, 0, 0);
-          jet.addColorStop(0, "rgba(56, 189, 248, 0)");
-          jet.addColorStop(1, "rgba(224, 242, 254, 0.95)");
-          ctx.strokeStyle = jet;
+          const bank = Math.cos(t * Math.PI) * -0.14;
+          ctx.rotate(bank);
+
+          const jetGrad = ctx.createLinearGradient(-125, 0, -24, 0);
+          jetGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+          jetGrad.addColorStop(0.55, "rgba(125, 211, 252, 0.45)");
+          jetGrad.addColorStop(1, "rgba(224, 242, 254, 0.95)");
+          ctx.strokeStyle = jetGrad;
           ctx.lineWidth = 7;
+          ctx.lineCap = "round";
           ctx.beginPath();
-          ctx.moveTo(-110, 0);
-          ctx.lineTo(0, 0);
+          ctx.moveTo(-125, -4);
+          ctx.lineTo(-26, -3);
+          ctx.moveTo(-115, 5);
+          ctx.lineTo(-26, 4);
           ctx.stroke();
-          const im = getImg("ironman");
-          if (im) ctx.drawImage(im, -22, -22, 44, 44);
+
+          ctx.strokeStyle = "rgba(224, 242, 254, 0.35)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(2, 0, 11, 22, 0, Math.PI * 0.5, Math.PI * 1.5);
+          ctx.stroke();
+
+          ctx.fillStyle = "#b91c1c";
+          ctx.beginPath();
+          ctx.roundRect(-28, -6.5, 19, 5.5, 2);
+          ctx.roundRect(-28, 1, 19, 5.5, 2);
+          ctx.fill();
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(-19, -6, 6, 4.5);
+          ctx.fillRect(-19, 1.5, 6, 4.5);
+          ctx.fillStyle = "#e0f2fe";
+          ctx.beginPath();
+          ctx.arc(-29, -3.5, 3, 0, Math.PI * 2);
+          ctx.arc(-29, 3.8, 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#dc2626";
+          ctx.strokeStyle = "#7f1d1d";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-11, -8);
+          ctx.lineTo(13, -10.5);
+          ctx.lineTo(18, 0);
+          ctx.lineTo(13, 10.5);
+          ctx.lineTo(-11, 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#facc15";
+          ctx.beginPath();
+          ctx.ellipse(8, -11, 6, 3.6, 0.25, 0, Math.PI * 2);
+          ctx.ellipse(8, 11, 6, 3.6, -0.25, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#b91c1c";
+          ctx.lineWidth = 4.6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(6, -10);
+          ctx.lineTo(-13, -14.5);
+          ctx.moveTo(6, 10);
+          ctx.lineTo(-13, 14.5);
+          ctx.stroke();
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(-9, -15.5, 5, 3);
+          ctx.fillRect(-9, 12.5, 5, 3);
+          ctx.fillStyle = "rgba(186, 230, 253, 0.95)";
+          ctx.beginPath();
+          ctx.arc(-15, -14.5, 3.2, 0, Math.PI * 2);
+          ctx.arc(-15, 14.5, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          const arcG = ctx.createRadialGradient(8, 0, 1, 8, 0, 12);
+          arcG.addColorStop(0, "#ffffff");
+          arcG.addColorStop(0.35, "rgba(56, 189, 248, 0.95)");
+          arcG.addColorStop(1, "rgba(56, 189, 248, 0)");
+          ctx.fillStyle = arcG;
+          ctx.beginPath();
+          ctx.arc(8, 0, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#e0f2fe";
+          ctx.beginPath();
+          ctx.moveTo(12, 0);
+          ctx.lineTo(5, -4);
+          ctx.lineTo(5, 4);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#dc2626";
+          ctx.beginPath();
+          ctx.ellipse(22, 0, 8.5, 7.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#facc15";
+          ctx.beginPath();
+          ctx.moveTo(21, -5.5);
+          ctx.lineTo(29.5, -3.5);
+          ctx.lineTo(30.5, 0);
+          ctx.lineTo(29.5, 3.5);
+          ctx.lineTo(21, 5.5);
+          ctx.lineTo(23.5, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#e0f2fe";
+          ctx.fillRect(24.5, -3.4, 4.2, 1.8);
+          ctx.fillRect(24.5, 1.6, 4.2, 1.8);
         } else if (ev.kind === "superman_laser") {
           const fade = t < 0.12 ? t / 0.12 : t > 0.85 ? (1 - t) / 0.15 : 1;
           ctx.globalAlpha = fade;
-          const sx = dir === 1 ? w * 0.14 : w * 0.86;
+          const sx = dir === 1 ? corridors.leftX : corridors.rightX;
           const sy = h * 0.24 + Math.sin(time * 0.004) * 8;
+          hitX = sx;
+          hitY = sy;
           if (t > 0.18 && t < 0.82) {
             const bt = Math.min(1, (t - 0.18) / 0.14);
             const ex = lerp(sx, dir === 1 ? w * 0.92 : w * 0.08, bt);
@@ -42447,10 +43310,26 @@ body.full-tab .modal-stats-grid {
             if (bt > 0.9 && Math.random() < 0.6) spawnSparks(ex, ey, 3, "251, 146, 60", 1.3);
           }
           const sup = getImg("superman");
-          if (sup) ctx.drawImage(sup, sx - 22, sy - 22, 44, 44);
+          if (sup) {
+            ctx.drawImage(sup, sx - 22, sy - 22, 44, 44);
+          } else {
+            ctx.fillStyle = "#2563eb";
+            ctx.beginPath();
+            ctx.arc(sx, sy, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#dc2626";
+            ctx.beginPath();
+            ctx.moveTo(sx - 12, sy + 4);
+            ctx.lineTo(sx - 28, sy + 24);
+            ctx.lineTo(sx - 4, sy + 18);
+            ctx.closePath();
+            ctx.fill();
+          }
         } else if (ev.kind === "goku_ssj") {
           const gx = dir === 1 ? (-0.15 + t * 1.35) * w : (1.15 - t * 1.35) * w;
           const gy = ev.yFrac * h - Math.sin(t * Math.PI * 1.5) * 48;
+          hitX = gx;
+          hitY = gy;
           if (Math.random() < 0.35) {
             fxSparks.push({ x: gx + (Math.random() - 0.5) * 32, y: gy + (Math.random() - 0.5) * 32, vx: -dir * 1.0, vy: -0.5, r: 3.0, life: 0.9, decay: 0.018, rgb: "250, 204, 21" });
           }
@@ -42463,10 +43342,26 @@ body.full-tab .modal-stats-grid {
           ctx.arc(gx, gy, 44, 0, Math.PI * 2);
           ctx.fill();
           const gk = getImg("goku");
-          if (gk) ctx.drawImage(gk, gx - 22, gy - 22, 44, 44);
+          if (gk) {
+            ctx.drawImage(gk, gx - 22, gy - 22, 44, 44);
+          } else {
+            ctx.fillStyle = "#f97316";
+            ctx.beginPath();
+            ctx.arc(gx, gy, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath();
+            ctx.moveTo(gx - 12, gy - 6);
+            ctx.lineTo(gx, gy - 26);
+            ctx.lineTo(gx + 12, gy - 6);
+            ctx.closePath();
+            ctx.fill();
+          }
         } else if (ev.kind === "flash_race") {
-          const fx = w * (0.16 + Math.sin(t * Math.PI * 3.5) * 0.07);
+          const fx = (corridors.isWide ? corridors.leftX : w * 0.16) + Math.sin(t * Math.PI * 3.5) * 14;
           const fy = h * (1.06 - t * 1.24);
+          hitX = fx;
+          hitY = fy;
           ctx.strokeStyle = "rgba(250, 204, 21, 0.85)";
           ctx.lineWidth = 3.8;
           ctx.beginPath();
@@ -42479,27 +43374,56 @@ body.full-tab .modal-stats-grid {
           ctx.stroke();
           if (Math.random() < 0.8) spawnSparks(fx, fy + 16, 2, "253, 224, 71", 1.2);
           const fl = getImg("flash");
-          if (fl) ctx.drawImage(fl, fx - 19, fy - 19, 38, 38);
+          if (fl) {
+            ctx.drawImage(fl, fx - 19, fy - 19, 38, 38);
+          } else {
+            ctx.fillStyle = "#dc2626";
+            ctx.beginPath();
+            ctx.arc(fx, fy, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.moveTo(fx + 2, fy - 10);
+            ctx.lineTo(fx - 6, fy + 1);
+            ctx.lineTo(fx + 1, fy + 1);
+            ctx.lineTo(fx - 2, fy + 11);
+            ctx.lineTo(fx + 7, fy - 1);
+            ctx.lineTo(fx, fy - 1);
+            ctx.closePath();
+            ctx.fill();
+          }
         } else if (ev.kind === "naruto_run") {
           const nx = dir === 1 ? (-0.12 + t * 1.26) * w : (1.12 - t * 1.26) * w;
-          const ny = h * 0.72 + Math.sin(t * Math.PI * 8) * 6;
+          const ny = h * 0.82 + Math.sin(t * Math.PI * 8) * 6;
+          hitX = nx;
+          hitY = ny;
           if (Math.random() < 0.3) {
             fxSparks.push({ x: nx - dir * 18, y: ny + 10, vx: -dir * 1.3, vy: -0.4, r: 2.5, life: 0.9, decay: 0.018, rgb: "251, 146, 60" });
           }
           const nr = getImg("naruto");
-          if (nr) ctx.drawImage(nr, nx - 21, ny - 21, 42, 42);
+          if (nr) {
+            ctx.drawImage(nr, nx - 21, ny - 21, 42, 42);
+          } else {
+            ctx.fillStyle = "#f97316";
+            ctx.beginPath();
+            ctx.arc(nx, ny, 14, 0, Math.PI * 2);
+            ctx.fill();
+          }
         } else if (ev.kind === "ufo_cow") {
-          let ux = w * 0.78;
-          let uy = h * 0.24;
+          const hoverX = corridors.isWide ? corridors.rightX : w * 0.78;
+          let ux = hoverX;
+          let uy = h * 0.22;
           if (t < 0.24) {
             const p = t / 0.24;
-            ux = w * (1.15 - p * 0.37);
-            uy = h * (0.1 + p * 0.14);
+            ux = lerp(w * 1.15, hoverX, p);
+            uy = h * (0.1 + p * 0.12);
           } else if (t > 0.76) {
             const p = (t - 0.76) / 0.24;
-            ux = w * (0.78 - p * 1.05);
-            uy = h * (0.24 - p * 0.32);
+            ux = lerp(hoverX, -w * 0.2, p);
+            uy = h * (0.22 - p * 0.32);
           }
+          hitX = ux;
+          hitY = uy;
           if (t >= 0.24 && t <= 0.76) {
             const bp = (t - 0.24) / 0.52;
             const bg = ctx.createLinearGradient(ux, uy, ux, h * 0.88);
@@ -42518,33 +43442,91 @@ body.full-tab .modal-stats-grid {
             ctx.save();
             ctx.translate(ux, cowY);
             ctx.rotate(Math.sin(time * 0.012) * 0.28);
-            if (cow) ctx.drawImage(cow, -16, -16, 32, 32);
+            if (cow) {
+              ctx.drawImage(cow, -16, -16, 32, 32);
+            } else {
+              ctx.fillStyle = "#f8fafc";
+              ctx.fillRect(-10, -7, 20, 12);
+              ctx.fillStyle = "#0f172a";
+              ctx.fillRect(-4, -5, 6, 5);
+            }
             ctx.restore();
           }
           const ufo = getImg("ufo");
-          if (ufo) ctx.drawImage(ufo, ux - 27, uy - 22, 54, 44);
+          if (ufo) {
+            ctx.drawImage(ufo, ux - 27, uy - 22, 54, 44);
+          } else {
+            ctx.fillStyle = "#94a3b8";
+            ctx.beginPath();
+            ctx.ellipse(ux, uy, 24, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(ux, uy - 5, 11, Math.PI, 0);
+            ctx.fill();
+          }
         } else if (ev.kind === "amongus") {
           const ax = dir === 1 ? (-0.12 + t * 1.24) * w : (1.12 - t * 1.24) * w;
           const ay = ev.yFrac * h + Math.sin(t * Math.PI * 2) * 24;
+          hitX = ax;
+          hitY = ay;
           ctx.translate(ax, ay);
           ctx.rotate(t * Math.PI * 4 * dir);
           const am = getImg("amongus");
-          if (am) ctx.drawImage(am, -20, -20, 40, 40);
+          if (am) {
+            ctx.drawImage(am, -20, -20, 40, 40);
+          } else {
+            ctx.fillStyle = "#ef4444";
+            ctx.beginPath();
+            ctx.roundRect(-11, -14, 22, 26, 9);
+            ctx.fill();
+            ctx.fillStyle = "#bae6fd";
+            ctx.beginPath();
+            ctx.roundRect(-1, -9, 13, 8, 4);
+            ctx.fill();
+          }
         } else if (ev.kind === "rene") {
           const rx = dir === 1 ? (-0.15 + t * 1.35) * w : (1.15 - t * 1.35) * w;
           const ry = ev.yFrac * h;
-          if (Math.random() < 0.35) spawnSparks(rx - dir * 20, ry, 2, "56, 189, 248", 1.1);
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.72)";
-          ctx.lineWidth = 3;
+          hitX = rx;
+          hitY = ry;
+          if (Math.random() < 0.45) spawnSparks(rx - dir * 24, ry, 2, "56, 189, 248", 1.2);
+          ctx.translate(rx, ry);
+          ctx.scale(dir, 1);
+          const wake = ctx.createLinearGradient(-115, 0, 8, 0);
+          wake.addColorStop(0, "rgba(56, 189, 248, 0)");
+          wake.addColorStop(1, "rgba(56, 189, 248, 0.88)");
+          ctx.strokeStyle = wake;
+          ctx.lineWidth = 6;
           ctx.beginPath();
-          ctx.moveTo(rx - dir * 90, ry - 8);
-          ctx.lineTo(rx, ry - 8);
-          ctx.moveTo(rx - dir * 70, ry + 8);
-          ctx.lineTo(rx, ry + 8);
+          ctx.moveTo(-115, -6);
+          ctx.lineTo(0, -4);
+          ctx.moveTo(-95, 6);
+          ctx.lineTo(0, 4);
           ctx.stroke();
+          ctx.strokeStyle = "rgba(186, 230, 253, 0.65)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(22, 0);
+          ctx.lineTo(-10, -20);
+          ctx.moveTo(22, 0);
+          ctx.lineTo(-10, 20);
+          ctx.stroke();
+          ctx.fillStyle = "#0ea5e9";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 18, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#f43f5e";
+          ctx.beginPath();
+          ctx.arc(10, -2, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fef08a";
+          ctx.fillRect(10, -4, 5, 3);
         } else if (ev.kind === "skyrimhorse") {
-          const hx = dir === 1 ? w * 0.08 : w * 0.92;
+          const hx = corridors.isWide ? (dir === 1 ? corridors.leftX : corridors.rightX) : (dir === 1 ? w * 0.08 : w * 0.92);
           const hy = h * (1.05 - t * 1.2);
+          hitX = hx;
+          hitY = hy;
           ctx.translate(hx, hy);
           ctx.rotate(dir === 1 ? -1.4 : 1.4);
           ctx.fillStyle = "rgba(241, 245, 249, 0.88)";
@@ -42556,7 +43538,9 @@ body.full-tab .modal-stats-grid {
           if (Math.random() < 0.4) spawnSparks(hx, hy + 10, 1, "226, 232, 240", 0.7);
         } else if (ev.kind === "goat") {
           const gx = dir === 1 ? (0.06 + t * 0.88) * w : (0.94 - t * 0.88) * w;
-          const gy = h * 0.56 - Math.sin(t * Math.PI) * (h * 0.34);
+          const gy = h * 0.78 - Math.sin(t * Math.PI) * (h * 0.56);
+          hitX = gx;
+          hitY = gy;
           ctx.translate(gx, gy);
           ctx.scale(dir, 1);
           ctx.rotate(-Math.cos(t * Math.PI) * 0.4);
@@ -42568,6 +43552,8 @@ body.full-tab .modal-stats-grid {
         } else if (ev.kind === "roadster") {
           const rx = dir === 1 ? (-0.15 + t * 1.32) * w : (1.15 - t * 1.32) * w;
           const ry = ev.yFrac * h + Math.sin(t * Math.PI * 2) * 20;
+          hitX = rx;
+          hitY = ry;
           ctx.translate(rx, ry);
           ctx.scale(dir, 1);
           ctx.fillStyle = "#dc2626";
@@ -42586,12 +43572,22 @@ body.full-tab .modal-stats-grid {
           if (Math.random() < 0.25) spawnSparks(rx - dir * 24, ry - 8, 1, "253, 224, 71", 0.6);
         }
         ctx.restore();
+        syncEggHitbox(ev, hitX, hitY);
       }
     }
 
-    function init(canvasEl, stageElement, stateGetter) {
+    function reportBgInteraction(actionKind, x, y) {
+      if (typeof onBackgroundInteract === "function") {
+        onBackgroundInteract(actionKind, x, y);
+      }
+    }
+
+    function init(canvasEl, stageElement, stateGetter, callbacks = {}) {
       canvas = canvasEl;
       stageEl = stageElement;
+      eggHitLayerEl = callbacks.eggHitLayer || null;
+      onEasterEggClick = callbacks.onEasterEggClick || null;
+      onBackgroundInteract = callbacks.onBackgroundInteract || null;
       if (!canvas) return;
       ctx = canvas.getContext("2d");
       if (!ctx) return;
@@ -42618,21 +43614,133 @@ body.full-tab .modal-stats-grid {
       }, { passive: true });
 
       window.addEventListener("pointerdown", (e) => {
+        const targetEl = e.target;
+        if (targetEl && targetEl.closest && targetEl.closest("button, input, textarea, select, a, .modal-backdrop, .egg-hit-target, .easter-egg-toast, .ach-toast")) {
+          return;
+        }
         const st = getState();
         const x = e.clientX;
         const y = e.clientY;
         const theme = st.theme || "ocean";
-        ripples.push({ x, y, r: 6, maxR: 88, life: 1, rgb: st.waterRgb || "34, 211, 238", theme });
+        const waterRgb = st.waterRgb || "34, 211, 238";
+        ripples.push({ x, y, r: 6, maxR: 88, life: 1, rgb: waterRgb, theme });
         spawnCursorFx(x, y, theme, 8, true);
+
+        if (apexPos && cameraDepth > 5200 && Math.hypot(apexPos.x - x, apexPos.y - y) < 72) {
+          apexFlash = 1;
+          screenShake = 2.6;
+          spawnSparks(apexPos.x, apexPos.y, 22, "250, 204, 21", 1.5);
+          addFloatingPop(apexPos.x, apexPos.y - 24, "⚡ ROAR!", "250, 204, 21");
+          reportBgInteraction("apexPoked", x, y);
+          return;
+        }
+
+        if (theme === "ocean" && subPos && Math.hypot(subPos.x - x, subPos.y - y) < 48) {
+          subBoost = 1;
+          ripples.push({ x: subPos.x, y: subPos.y, r: 10, maxR: 120, life: 1, rgb: "56, 189, 248", theme });
+          spawnSparks(subPos.x - 26, subPos.y, 12, "186, 230, 253", 1.2);
+          addFloatingPop(subPos.x, subPos.y - 22, "📡 PING!", "125, 211, 252");
+          reportBgInteraction("vehicleBooped", x, y);
+          return;
+        }
+        if (theme === "space" && rocketPos && Math.hypot(rocketPos.x - x, rocketPos.y - y) < 48) {
+          rocketBoost = 1;
+          warpBoost = Math.min(2.2, warpBoost + 0.8);
+          spawnSparks(rocketPos.x, rocketPos.y + 20, 16, "251, 146, 60", 1.6);
+          addFloatingPop(rocketPos.x, rocketPos.y - 26, "🔥 BOOST!", "253, 224, 71");
+          reportBgInteraction("vehicleBooped", x, y);
+          return;
+        }
+        if (theme === "mountain" && climberPos && Math.hypot(climberPos.x - x, climberPos.y - y) < 46) {
+          climberCheer = 1;
+          spawnSparks(climberPos.x, climberPos.y - 8, 12, "251, 191, 36", 1.2);
+          addFloatingPop(climberPos.x + 12, climberPos.y - 24, "⛏️ CLIMB!", "253, 224, 71");
+          reportBgInteraction("vehicleBooped", x, y);
+          return;
+        }
+
         if (theme === "ocean") {
+          for (const c of deepCreatures) {
+            if (c._visible && Math.hypot(c._sx - x, c._sy - y) < 42) {
+              c.spook = 1;
+              c.nudgeX = (c.nudgeX || 0) + c.dir * 28;
+              spawnSparks(c._sx, c._sy, 14, waterRgb, 1.3);
+              addFloatingPop(c._sx, c._sy - 14, "✨ BOOP!", "186, 230, 253");
+              reportBgInteraction("deepCreaturePoked", x, y);
+              return;
+            }
+          }
           for (const sc of fishSchools) {
-            if (Math.hypot(sc.x - x, (canvas.height * 0.38 + (sc.depth - cameraDepth) * pxPerMeter) - y) < 160) {
+            if (Math.hypot(sc.x - x, (canvas.height * 0.38 + (sc.depth - cameraDepth) * pxPerMeter) - y) < 135) {
               sc.scatter = 1;
+              addFloatingPop(x, y - 10, "🫧 SCATTER!", "186, 230, 253");
+              reportBgInteraction("fishScattered", x, y);
+              return;
+            }
+          }
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            if (Math.hypot(p.x - x, p.y - y) < 28) {
+              spawnSparks(p.x, p.y, 7, "186, 230, 253", 0.9);
+              p.y = canvas.height + 14;
+              addFloatingPop(x, y - 10, "🫧 POP!", "186, 230, 253");
+              reportBgInteraction("bubblePopped", x, y);
+              return;
+            }
+          }
+        } else if (theme === "mountain") {
+          for (let rk = fallingRocks.length - 1; rk >= 0; rk--) {
+            const rock = fallingRocks[rk];
+            if (Math.hypot(rock.x - x, rock.y - y) < 36) {
+              spawnSparks(rock.x, rock.y, 16, "203, 213, 225", 1.5);
+              fallingRocks.splice(rk, 1);
+              addFloatingPop(x, y - 12, "💥 CRACK!", "253, 224, 71");
+              reportBgInteraction("rockSmashed", x, y);
+              return;
+            }
+          }
+          for (const fl of mountainFlocks) {
+            if (fl._visible && Math.hypot(fl._sx - x, fl._sy - y) < 52) {
+              fl.spook = 1;
+              fl.nudgeX = (fl.nudgeX || 0) + fl.dir * 32;
+              spawnSparks(fl._sx, fl._sy, 10, "241, 245, 249", 1.2);
+              addFloatingPop(fl._sx, fl._sy - 14, "🪶 FLAP!", "241, 245, 249");
+              reportBgInteraction("birdSpooked", x, y);
+              return;
             }
           }
         } else if (theme === "space") {
+          for (const c of spaceObjects) {
+            if (!c._visible) continue;
+            if (Math.hypot(c._sx - x, c._sy - y) < 46) {
+              if (c.kind === "flock") {
+                c.spook = 1;
+                c.nudgeX = (c.nudgeX || 0) + c.dir * 30;
+                addFloatingPop(c._sx, c._sy - 14, "🪶 FLAP!", "241, 245, 249");
+                reportBgInteraction("birdSpooked", x, y);
+                return;
+              }
+              if (c.kind === "satellite") {
+                spawnSparks(c._sx, c._sy, 14, "56, 189, 248", 1.4);
+                addFloatingPop(c._sx, c._sy - 16, "📡 BEEP!", "125, 211, 252");
+                reportBgInteraction("satellitePinged", x, y);
+                return;
+              }
+              if (c.kind === "planet") {
+                spawnSparks(c._sx, c._sy, 16, "244, 114, 182", 1.3);
+                addFloatingPop(c._sx, c._sy - 16, "🪐 ORBIT!", "244, 114, 182");
+                reportBgInteraction("planetPoked", x, y);
+                return;
+              }
+            }
+          }
           shootingStars.push({ x, y, vx: (Math.random() > 0.5 ? 1 : -1) * 4, vy: 2, life: 0.9 });
+          spawnSparks(x, y, 10, "254, 240, 138", 1.1);
+          addFloatingPop(x, y - 12, "🌠 WISH!", "254, 240, 138");
+          reportBgInteraction("starWished", x, y);
+          return;
         }
+        reportBgInteraction("ambient", x, y);
       }, { passive: true });
 
       for (let i = 0; i < 44; i++) particles.push(makeParticle(true));
@@ -42657,6 +43765,10 @@ body.full-tab .modal-stats-grid {
         missFlash *= 0.93;
         speedLineFlash *= 0.95;
         typePulse *= 0.92;
+        subBoost *= 0.92;
+        rocketBoost *= 0.92;
+        climberCheer *= 0.9;
+        apexFlash *= 0.9;
 
         const velocity = Math.abs(diff);
         const depthRatio = Math.min(1, cameraDepth / 7000);
@@ -42871,6 +43983,19 @@ body.full-tab .modal-stats-grid {
           ctx.fillStyle = `rgba(239, 68, 68, ${(missFlash * 0.16).toFixed(2)})`;
           ctx.fillRect(0, 0, w, h);
         }
+        ctx.font = "800 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        for (let p = floatingPops.length - 1; p >= 0; p--) {
+          const fp = floatingPops[p];
+          fp.y -= 0.75;
+          fp.life -= 0.018;
+          if (fp.life <= 0) {
+            floatingPops.splice(p, 1);
+            continue;
+          }
+          ctx.fillStyle = `rgba(${fp.rgb}, ${fp.life.toFixed(2)})`;
+          ctx.fillText(fp.text, fp.x, fp.y);
+        }
         ctx.restore();
         requestAnimationFrame(frame);
       }
@@ -42907,6 +44032,730 @@ body.full-tab .modal-stats-grid {
 
   </script>
   <script>
+(function (root) {
+  "use strict";
+
+  const ALL_GENRES = [
+    { id: "general", name: "General Knowledge", icon: "💡", title5k: "Walking Encyclopedia", desc5k: "Reach 5,000m in General Knowledge." },
+    { id: "coding", name: "Coding", icon: "💻", title5k: "10x Principal Engineer", desc5k: "Reach 5,000m in Coding." },
+    { id: "science", name: "Science", icon: "🔬", title5k: "Nobel Laureate", desc5k: "Reach 5,000m in Science." },
+    { id: "world", name: "World Cultures", icon: "🌍", title5k: "Citizen of the World", desc5k: "Reach 5,000m in World Cultures." },
+    { id: "geography", name: "Geography", icon: "🗺️", title5k: "Cartographer Supreme", desc5k: "Reach 5,000m in Geography." },
+    { id: "mythology", name: "Myth & Rome", icon: "🏛️", title5k: "Favored by Olympus", desc5k: "Reach 5,000m in Myth & Rome." },
+    { id: "asian", name: "Asian History", icon: "🏯", title5k: "Mandate of Heaven", desc5k: "Reach 5,000m in Asian History." },
+    { id: "filipino", name: "Filipino", icon: "🇵🇭", title5k: "Alamat ng Trivia", desc5k: "Reach 5,000m in Filipino." },
+    { id: "movie", name: "Movies", icon: "🎬", title5k: "Best Picture Winner", desc5k: "Reach 5,000m in Movies." },
+    { id: "cartoon", name: "Cartoons", icon: "📺", title5k: "Saturday Morning Legend", desc5k: "Reach 5,000m in Cartoons." },
+    { id: "marvel", name: "Marvel", icon: "🦸", title5k: "Earth's Mightiest Brain", desc5k: "Reach 5,000m in Marvel." },
+    { id: "dc", name: "DC", icon: "🦇", title5k: "World's Greatest Detective", desc5k: "Reach 5,000m in DC." },
+    { id: "anime", name: "Anime", icon: "🎌", title5k: "Shonen Protagonist", desc5k: "Reach 5,000m in Anime." },
+    { id: "hololive", name: "Hololive", icon: "🌟", title5k: "Yagoo's Dream", desc5k: "Reach 5,000m in Hololive." },
+    { id: "kpop", name: "K-Pop", icon: "🎤", title5k: "Certified All-Kill", desc5k: "Reach 5,000m in K-Pop." },
+    { id: "pokemon", name: "Pokémon", icon: "⚡", title5k: "Indigo Plateau Champion", desc5k: "Reach 5,000m in Pokémon." },
+    { id: "nba", name: "NBA", icon: "🏀", title5k: "Unanimous MVP", desc5k: "Reach 5,000m in NBA." },
+    { id: "music", name: "Music", icon: "🎵", title5k: "Platinum Vinyl", desc5k: "Reach 5,000m in Music." },
+    { id: "umamusume", name: "Uma Musume", icon: "🐎", title5k: "Triple Crown Legend", desc5k: "Reach 5,000m in Uma Musume." },
+    { id: "childhood", name: "Childhood", icon: "🧸", title5k: "Recess Hall of Famer", desc5k: "Reach 5,000m in Childhood." },
+    { id: "youtube", name: "YouTube", icon: "▶️", title5k: "Diamond Play Button", desc5k: "Reach 5,000m in YouTube." },
+    { id: "gaming", name: "Gaming", icon: "🎮", title5k: "Platinum Trophy", desc5k: "Reach 5,000m in Gaming." }
+  ];
+
+  // Strictly the 20 notification Easter eggs (no ambient background creatures or apex bosses)
+  const EASTER_EGG_CATALOG = [
+    { id: "spongebob", name: "Patty Wagon", icon: "🍔", group: "ocean", hint: "Ocean Dive · Shallow Reef (0–2,200m)" },
+    { id: "rene", name: "Rene Baterbonia", icon: "💨", group: "ocean", hint: "Ocean Dive · Deeper Waters (1,200m+)" },
+    { id: "oceangate", name: "Wireless Sub", icon: "🎮", group: "ocean", hint: "Ocean Dive · Midnight Zone (2,600m+)" },
+    { id: "titanic", name: "RMS Titanic", icon: "🚢", group: "ocean", hint: "Ocean Dive · Abyssal Depth (3,200m+)" },
+    { id: "cthulhu", name: "Kraken Tentacles", icon: "🦑", group: "ocean", hint: "Ocean Dive · Hadal Abyss (4,200m+)" },
+    { id: "leviathan", name: "Ghost Leviathan", icon: "🧜", group: "ocean", hint: "Ocean Dive · Ecological Dead Zone (4,800m+)" },
+
+    { id: "ufo_cow", name: "Alien Cow Abduction", icon: "🛸", group: "space", hint: "Space Launch or Mountain Hike (Low Altitude)" },
+    { id: "amongus", name: "Ejected Crewmate", icon: "🛸", group: "space", hint: "Space Launch · Deep Orbit (2,400km+)" },
+    { id: "roadster", name: "Starman Roadster", icon: "🚗", group: "space", hint: "Space Launch · Deep Space (3,600km+)" },
+
+    { id: "goat", name: "Judgmental Mountain Goat", icon: "🐐", group: "mountain", hint: "Mountain Hike · Cliffs (800–4,200m)" },
+    { id: "skyrimhorse", name: "89° Skyrim Horse", icon: "🐎", group: "mountain", hint: "Mountain Hike · Steep Ridges (1,200–5,200m)" },
+
+    { id: "goku_ssj", name: "Super Saiyan Goku", icon: "⚡", group: "genre", hint: "Anime · Space Launch (3,200km+)" },
+    { id: "naruto_run", name: "Shinobi Ridge Run", icon: "🍥", group: "genre", hint: "Anime · Mountain Hike (0–3,800m)" },
+    { id: "shiny_magikarp", name: "Shiny Magikarp", icon: "🐟", group: "genre", hint: "Pokémon · Ocean Dive (0–2,400m)" },
+    { id: "articuno", name: "Articuno", icon: "❄️", group: "genre", hint: "Pokémon · Mountain Hike (3,400m+)" },
+    { id: "rayquaza", name: "Shiny Rayquaza", icon: "🐉", group: "genre", hint: "Pokémon · Rare Notification Event (5,200m+)" },
+    { id: "capice", name: "Frozen Captain America", icon: "🧊", group: "genre", hint: "Marvel · Ocean Dive (2,200m+)" },
+    { id: "ironman", name: "Flying Iron Man", icon: "🦾", group: "genre", hint: "Marvel · Space or Mountain (800–4,800m)" },
+    { id: "flash_race", name: "Speed Force Flash", icon: "⚡", group: "genre", hint: "DC · Mountain Hike (1,000m+)" },
+    { id: "superman_laser", name: "Superman Heat Vision", icon: "🔥", group: "genre", hint: "DC · Space or Mountain (1,200m+)" }
+  ];
+
+  function normalizeSecretInput(raw) {
+    return String(raw || "")
+      .toLowerCase()
+      .replace(/['"`!?.,/\\:;~@#$%^&*()_+=\-[\]{}<>|]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  const SECRET_ANSWER_ENTRIES = [
+    {
+      key: "42",
+      triggers: ["42", "forty two", "forty-two"],
+      icon: "🌌",
+      text: "Meaning of life, the universe, and everything confirmed... but not this question!"
+    },
+    {
+      key: "barrel_roll",
+      triggers: ["do a barrel roll", "barrel roll", "z or r twice"],
+      icon: "🌀",
+      effect: "barrelRoll",
+      text: "Peppy says: DO A BARREL ROLL! (+0m, +100% dizziness)"
+    },
+    {
+      key: "rickroll",
+      triggers: ["rickroll", "rick roll", "never gonna give you up", "rick astley"],
+      icon: "🕺",
+      effect: "rickroll",
+      text: "Never gonna give you points... never gonna let you dive!"
+    },
+    {
+      key: "konami",
+      triggers: ["konami", "konami code", "up up down down left right left right b a"],
+      icon: "🕹️",
+      effect: "rainbow",
+      text: "+30 Extra Lives granted! Too bad trivia still needs real answers."
+    },
+    {
+      key: "missingno",
+      triggers: ["missingno", "missing no"],
+      icon: "👾",
+      effect: "glitch",
+      text: "Wild MISSINGNO. appeared from Cinnabar Island's east coast! Master Ball count x128!"
+    },
+    {
+      key: "idk",
+      triggers: ["idk", "i dont know", "i don't know", "dunno", "no idea", "skip please", "give up"],
+      icon: "🤷",
+      text: "Respect the honesty! Take a wild guess — tries are unlimited!"
+    },
+    {
+      key: "bruh",
+      triggers: ["bruh", "bro", "wtf", "huh"],
+      icon: "🗿",
+      text: "Sonar registered a certified Bruh Moment at 0 meters."
+    },
+    {
+      key: "your_mom",
+      triggers: ["ur mom", "your mom", "yo mama", "deez nuts", "ligma"],
+      icon: "🫡",
+      text: "Oldest trick in the trench. Still +0m though!"
+    },
+    {
+      key: "brainrot",
+      triggers: ["skibidi", "ohio", "rizz", "sigma", "gyatt", "fanum tax", "67", "six seven"],
+      icon: "🧠",
+      text: "Sonar brainrot levels critical! Surface immediately!"
+    },
+    {
+      key: "sudo",
+      triggers: ["sudo", "sudo rm rf", "rm rf", "git push force", "drop table", "alt f4", "hello world"],
+      icon: "💻",
+      text: "Permission denied: Trivia answers require knowledge, not root privileges."
+    },
+    {
+      key: "krillion",
+      triggers: ["krillion", "one in a krillion", "krill", "shrimp"],
+      icon: "🦐",
+      effect: "sparkle",
+      text: "Shrimply unbelievable! Nice 4th-wall break, diver!"
+    },
+    {
+      key: "yagoo",
+      triggers: ["yagoo", "sou desu ne", "tanigo"],
+      icon: "🙏",
+      text: "Best Girl approved, idol dreams preserved... still not on this list!"
+    },
+    {
+      key: "golshi",
+      triggers: ["golshi", "umapyoi", "bakushin"],
+      icon: "🐴",
+      text: "Gold Ship dropkicks the prompt card instead of answering!"
+    },
+    {
+      key: "sus",
+      triggers: ["sus", "impostor", "among us", "amogus"],
+      icon: "🛸",
+      visual: "amongus",
+      text: "Emergency Meeting! That answer is acting kinda sus..."
+    },
+    {
+      key: "gamer_banter",
+      triggers: ["touch grass", "skill issue", "gg", "ez", "ratio", "git gud"],
+      icon: "🎮",
+      text: "Can't touch grass at the bottom of the Mariana Trench!"
+    },
+    {
+      key: "party",
+      triggers: ["party", "disco", "rainbow", "rgb"],
+      icon: "🌈",
+      effect: "rainbow",
+      text: "Deep-sea rave activated! Now back to diving!"
+    },
+    {
+      key: "nice_num",
+      triggers: ["69", "420", "69420"],
+      icon: "😏",
+      text: "Nice. Still +0m though."
+    },
+    {
+      key: "no_cap",
+      triggers: ["cap", "no cap", "fr", "for real"],
+      icon: "🧢",
+      text: "No cap? Prove it with an actual deep-cut answer!"
+    },
+    {
+      key: "pikachu_joke",
+      triggers: ["pikachu"],
+      icon: "⚡",
+      text: "Wrong prompt, Trainer — Pikachu can't Thunderbolt your way out of this one!"
+    },
+    {
+      key: "goku_joke",
+      triggers: ["goku"],
+      icon: "🟠",
+      text: "Can he beat Goku? Maybe. Can Goku answer this prompt? Nope!"
+    },
+    {
+      key: "please_help",
+      triggers: ["please", "help", "help me", "hint"],
+      icon: "🛟",
+      text: "Tossing a lifebuoy! Unlimited tries are free — keep firing guesses!"
+    },
+    {
+      key: "banana",
+      triggers: ["banana", "potato", "cheese"],
+      icon: "🍌",
+      text: "Random food emergency! Tasty, but worth 0 meters here."
+    }
+  ];
+
+  const SECRET_TRIGGER_MAP = new Map();
+  for (const entry of SECRET_ANSWER_ENTRIES) {
+    for (const trig of entry.triggers) {
+      SECRET_TRIGGER_MAP.set(normalizeSecretInput(trig), entry);
+    }
+  }
+
+  function matchSecretAnswer(rawInput) {
+    const norm = normalizeSecretInput(rawInput);
+    if (!norm) return null;
+    if (SECRET_TRIGGER_MAP.has(norm)) {
+      return SECRET_TRIGGER_MAP.get(norm);
+    }
+    if (norm === "sudo rm rf /" || norm.startsWith("sudo ") || norm.includes("drop table")) {
+      return SECRET_ANSWER_ENTRIES.find(e => e.key === "sudo") || null;
+    }
+    return null;
+  }
+
+  function countGenresAtLeast(state, threshold) {
+    const bests = (state && state.genreBestDepth) || {};
+    let count = 0;
+    for (const g of ALL_GENRES) {
+      if ((bests[g.id] || 0) >= threshold) count += 1;
+    }
+    return count;
+  }
+
+  function countGenresPlayed(state) {
+    const dives = (state && state.genreDives) || {};
+    let count = 0;
+    for (const g of ALL_GENRES) {
+      if ((dives[g.id] || 0) > 0) count += 1;
+    }
+    return count;
+  }
+
+  function hasAllEggs(state, ids) {
+    const found = new Set((state && state.foundEasterEggs) || []);
+    return ids.every(id => found.has(id));
+  }
+
+  const OCEAN_EGG_IDS = EASTER_EGG_CATALOG.filter(e => e.group === "ocean").map(e => e.id);
+  const SPACE_EGG_IDS = EASTER_EGG_CATALOG.filter(e => e.group === "space").map(e => e.id);
+  const MOUNTAIN_EGG_IDS = ["goat", "skyrimhorse", "ufo_cow"];
+  const GENRE_EGG_IDS = EASTER_EGG_CATALOG.filter(e => e.group === "genre").map(e => e.id);
+  const ALL_EGG_IDS = EASTER_EGG_CATALOG.map(e => e.id);
+
+  const ACHIEVEMENTS = [
+    // --- DIVE FEATS ---
+    {
+      id: "first-dive",
+      category: "dive",
+      rarity: "common",
+      icon: "🫧",
+      title: "First Splash",
+      desc: "Complete your very first expedition dive.",
+      check: (s) => (s.totalDives || 0) >= 1
+    },
+    {
+      id: "all-plankton",
+      category: "dive",
+      rarity: "uncommon",
+      icon: "🌿",
+      title: "Surface Skimmer",
+      desc: "Finish a full 7-prompt dive getting Plankton (+100m) on every single question.",
+      check: (s) => (s.allPlanktonDives || 0) >= 1
+    },
+    {
+      id: "all-krillion",
+      category: "dive",
+      rarity: "krillion",
+      icon: "🦐",
+      title: "One in a Krillion",
+      desc: "Score Krillion (+1,000m) on all 7 prompts in a single dive (7,000m).",
+      check: (s) => (s.allKrillionDives || 0) >= 1 || (s.bestDepth || 0) >= 7000
+    },
+    {
+      id: "flawless-one-try",
+      category: "dive",
+      rarity: "rare",
+      icon: "🎯",
+      title: "First-Try Sniper",
+      desc: "Score all 7 prompts in one dive with zero wrong guesses and zero skips.",
+      check: (s) => (s.perfectOneTryDives || 0) >= 1
+    },
+    {
+      id: "flawless-deep",
+      category: "dive",
+      rarity: "epic",
+      icon: "🧊",
+      title: "Ice In Your Veins",
+      desc: "Reach 5,000m+ in a dive with zero wrong guesses and zero skips.",
+      check: (s, ctx) => {
+        if (s._flawlessDeepUnlocked) return true;
+        const d = ctx && ctx.lastDive;
+        if (!d || (d.totalDepth || 0) < 5000 || !Array.isArray(d.results) || d.results.length < 7) return false;
+        return d.results.every(r => !r.skipped && r.tier && r.tier.key !== "missed" && (r.tries || 0) === 0);
+      }
+    },
+    {
+      id: "krillion-hat-trick",
+      category: "dive",
+      rarity: "rare",
+      icon: "🎩",
+      title: "Trench Hat-Trick",
+      desc: "Land 3 Krillion (+1,000m) answers in a row during one dive.",
+      check: (s) => (s.maxKrillionStreak || 0) >= 3
+    },
+    {
+      id: "speed-demon",
+      category: "dive",
+      rarity: "rare",
+      icon: "⏱️",
+      title: "Deep-Sea Speedrunner",
+      desc: "Score 4,500m+ using the 25s Classic timer.",
+      check: (s) => (s.bestClassic25Depth || 0) >= 4500
+    },
+    {
+      id: "all-three-themes",
+      category: "dive",
+      rarity: "uncommon",
+      icon: "🧭",
+      title: "Tri-Realm Explorer",
+      desc: "Complete dives across Ocean Dive, Space Launch, and Mountain Hike.",
+      check: (s) => {
+        const t = s.themeDives || {};
+        return (t.ocean || 0) >= 1 && (t.space || 0) >= 1 && (t.mountain || 0) >= 1;
+      }
+    },
+    {
+      id: "reverse-master",
+      category: "dive",
+      rarity: "rare",
+      icon: "🔄",
+      title: "Uno Reverse",
+      desc: "Reach 3,500m+ in Reverse Krillion mode.",
+      check: (s) => (s.bestReverseDepth || 0) >= 3500
+    },
+    {
+      id: "daily-diver",
+      category: "dive",
+      rarity: "common",
+      icon: "📅",
+      title: "Daily Commuter",
+      desc: "Complete a Daily Dive.",
+      check: (s) => (s.dailyDivesCompleted || 0) >= 1
+    },
+    {
+      id: "veteran-10",
+      category: "dive",
+      rarity: "uncommon",
+      icon: "⚓",
+      title: "Seasoned Diver",
+      desc: "Complete 10 total expeditions.",
+      check: (s) => (s.totalDives || 0) >= 10
+    },
+    {
+      id: "veteran-50",
+      category: "dive",
+      rarity: "epic",
+      icon: "🔱",
+      title: "Abyssal Legend",
+      desc: "Complete 50 total expeditions.",
+      check: (s) => (s.totalDives || 0) >= 50
+    },
+    {
+      id: "gems-25",
+      category: "dive",
+      rarity: "rare",
+      icon: "💎",
+      title: "Krill Hoarder",
+      desc: "Collect 25 lifetime Krillion Gems.",
+      check: (s) => (s.krillionCount || 0) >= 25
+    },
+    {
+      id: "all-genres-played",
+      category: "dive",
+      rarity: "epic",
+      icon: "🌐",
+      title: "Renaissance Brain",
+      desc: "Complete at least 1 dive in all 22 genre categories.",
+      check: (s) => countGenresPlayed(s) >= ALL_GENRES.length
+    },
+    {
+      id: "all-genres-5k",
+      category: "dive",
+      rarity: "krillion",
+      icon: "🏛️",
+      title: "Omniscient Scholar",
+      desc: "Reach 5,000m+ in every single one of the 22 genres.",
+      check: (s) => countGenresAtLeast(s, 5000) >= ALL_GENRES.length
+    },
+
+    // --- 22 GENRE-SPECIFIC 5,000m ACHIEVEMENTS + 7K MILESTONES ---
+    ...ALL_GENRES.map(g => ({
+      id: `genre-${g.id}`,
+      category: "genres",
+      genreId: g.id,
+      rarity: "rare",
+      icon: g.icon,
+      title: g.title5k,
+      desc: g.desc5k,
+      check: (s) => (((s && s.genreBestDepth) || {})[g.id] || 0) >= 5000
+    })),
+    {
+      id: "genre-7k-first",
+      category: "genres",
+      rarity: "epic",
+      icon: "🌊",
+      title: "7K Trench Breaker",
+      desc: "Achieve a perfect 7,000m dive in any specific genre.",
+      check: (s) => countGenresAtLeast(s, 7000) >= 1
+    },
+    {
+      id: "genre-7k-five",
+      category: "genres",
+      rarity: "epic",
+      icon: "🌟",
+      title: "Five-Star Polymath",
+      desc: "Achieve 7,000m in at least 5 different genres.",
+      check: (s) => countGenresAtLeast(s, 7000) >= 5
+    },
+    {
+      id: "genre-7k-half",
+      category: "genres",
+      rarity: "krillion",
+      icon: "🪐",
+      title: "Halfway to Omniscience",
+      desc: "Achieve 7,000m in 11 different genres.",
+      check: (s) => countGenresAtLeast(s, 7000) >= 11
+    },
+    {
+      id: "all-genres-7k",
+      category: "genres",
+      rarity: "krillion",
+      icon: "👑",
+      title: "Grand Krillion Sovereign",
+      desc: "Reach the maximum 7,000m in ALL 22 genres!",
+      check: (s) => countGenresAtLeast(s, 7000) >= ALL_GENRES.length
+    },
+
+    // --- CLICKABLE NOTIFICATION EASTER EGGS ONLY ---
+    {
+      id: "egg-first",
+      category: "eggs",
+      rarity: "uncommon",
+      icon: "👁️",
+      title: "Eagle-Eyed Diver",
+      desc: "Spot and click your first rare notification Easter egg in the scene.",
+      check: (s) => ((s && s.foundEasterEggs) || []).length >= 1
+    },
+    {
+      id: "egg-5",
+      category: "eggs",
+      rarity: "rare",
+      icon: "🔍",
+      title: "Anomaly Spotter",
+      desc: "Click 5 different rare notification Easter eggs.",
+      check: (s) => ((s && s.foundEasterEggs) || []).length >= 5
+    },
+    {
+      id: "egg-10",
+      category: "eggs",
+      rarity: "epic",
+      icon: "📜",
+      title: "Lore Archivist",
+      desc: "Click 10 different rare notification Easter eggs.",
+      check: (s) => ((s && s.foundEasterEggs) || []).length >= 10
+    },
+    {
+      id: "egg-ocean-all",
+      category: "eggs",
+      rarity: "rare",
+      icon: "🚢",
+      title: "Bikini Bottom to Mariana",
+      desc: "Click all 6 Ocean notification Easter eggs.",
+      check: (s) => hasAllEggs(s, OCEAN_EGG_IDS)
+    },
+    {
+      id: "egg-space-all",
+      category: "eggs",
+      rarity: "rare",
+      icon: "🛸",
+      title: "Orbital Oddities",
+      desc: "Click all 3 Space notification Easter eggs.",
+      check: (s) => hasAllEggs(s, SPACE_EGG_IDS)
+    },
+    {
+      id: "egg-mountain-all",
+      category: "eggs",
+      rarity: "rare",
+      icon: "🐐",
+      title: "Peak Comedy",
+      desc: "Click all 3 Mountain notification Easter eggs (Goat, Skyrim Horse & UFO Cow).",
+      check: (s) => hasAllEggs(s, MOUNTAIN_EGG_IDS)
+    },
+    {
+      id: "egg-genre-all",
+      category: "eggs",
+      rarity: "epic",
+      icon: "✨",
+      title: "Multiverse Witness",
+      desc: "Click all 9 genre-specific notification Easter eggs (Anime, Pokémon, Marvel & DC).",
+      check: (s) => hasAllEggs(s, GENRE_EGG_IDS)
+    },
+    {
+      id: "egg-all",
+      category: "eggs",
+      rarity: "krillion",
+      icon: "🏆",
+      title: "Master of Secrets",
+      desc: "Click and discover ALL 20 rare notification Easter eggs.",
+      check: (s) => hasAllEggs(s, ALL_EGG_IDS)
+    },
+
+    // --- INTERACTIVE BACKGROUND ACHIEVEMENTS ---
+    {
+      id: "bg-fish-scatter",
+      category: "interactive",
+      rarity: "common",
+      icon: "🐟",
+      title: "Don't Tap the Glass!",
+      desc: "Click near fish schools in Ocean Dive to scatter them 5 times.",
+      check: (s) => (((s && s.bgInteractions) || {}).fishScattered || 0) >= 5
+    },
+    {
+      id: "bg-deep-poke",
+      category: "interactive",
+      rarity: "uncommon",
+      icon: "🪼",
+      title: "Deep-Sea Boop",
+      desc: "Click 5 deep-sea creatures (jellyfish, manta, oarfish, anglerfish) in Ocean Dive.",
+      check: (s) => (((s && s.bgInteractions) || {}).deepCreaturePoked || 0) >= 5
+    },
+    {
+      id: "bg-vehicle-boop",
+      category: "interactive",
+      rarity: "uncommon",
+      icon: "🚀",
+      title: "Full Speed Ahead!",
+      desc: "Click your Submarine, Space Rocket, or Mountain Climber 5 times to ping/boost them.",
+      check: (s) => (((s && s.bgInteractions) || {}).vehicleBooped || 0) >= 5
+    },
+    {
+      id: "bg-star-wish",
+      category: "interactive",
+      rarity: "uncommon",
+      icon: "🌠",
+      title: "Wish Upon a Comet",
+      desc: "Tap Space sky or shooting stars 10 times in Space Launch.",
+      check: (s) => (((s && s.bgInteractions) || {}).starWished || 0) >= 10
+    },
+    {
+      id: "bg-rock-smash",
+      category: "interactive",
+      rarity: "rare",
+      icon: "🪨",
+      title: "Boulder Breaker",
+      desc: "Click and shatter 3 falling rocks mid-air in Mountain Hike.",
+      check: (s) => (((s && s.bgInteractions) || {}).rockSmashed || 0) >= 3
+    },
+    {
+      id: "bg-bird-spook",
+      category: "interactive",
+      rarity: "uncommon",
+      icon: "🦅",
+      title: "Ruffled Feathers",
+      desc: "Click flying birds or eagles 5 times in Mountain Hike or low-altitude Space.",
+      check: (s) => (((s && s.bgInteractions) || {}).birdSpooked || 0) >= 5
+    },
+    {
+      id: "bg-apex-poke",
+      category: "interactive",
+      rarity: "rare",
+      icon: "⚡",
+      title: "Don't Poke the Boss",
+      desc: "Reach 5,200m+ and click an Apex Guardian waiting near the end.",
+      check: (s) => (((s && s.bgInteractions) || {}).apexPoked || 0) >= 1
+    },
+    {
+      id: "bg-world-tinkerer",
+      category: "interactive",
+      rarity: "epic",
+      icon: "🌊",
+      title: "Fidget Master",
+      desc: "Trigger 50 total interactive background clicks across any themes.",
+      check: (s) => (((s && s.bgInteractions) || {}).total || 0) >= 50
+    },
+
+    // --- SECRET FUNNY-ANSWER & HIDDEN ACHIEVEMENTS ---
+    {
+      id: "secret-first",
+      category: "secret",
+      secret: true,
+      rarity: "uncommon",
+      icon: "🃏",
+      title: "Off the Script",
+      desc: "Type a hidden funny or joke answer that triggers a secret quip.",
+      hint: "Try typing a meme, joke, or pop-culture gag into the answer box.",
+      check: (s) => ((s && s.secretAnswersFound) || []).length >= 1
+    },
+    {
+      id: "secret-5",
+      category: "secret",
+      secret: true,
+      rarity: "rare",
+      icon: "🎭",
+      title: "Comedy Gold",
+      desc: "Discover 5 different secret funny answers.",
+      hint: "Keep testing weird memes, dev jokes, and internet classics in the input box.",
+      check: (s) => ((s && s.secretAnswersFound) || []).length >= 5
+    },
+    {
+      id: "secret-10",
+      category: "secret",
+      secret: true,
+      rarity: "epic",
+      icon: "🤡",
+      title: "Certified Troll",
+      desc: "Discover 10 different secret funny answers.",
+      hint: "There are over 20 secret gags hidden in the input parser!",
+      check: (s) => ((s && s.secretAnswersFound) || []).length >= 10
+    },
+    {
+      id: "secret-barrel-roll",
+      category: "secret",
+      secret: true,
+      rarity: "rare",
+      icon: "🌀",
+      title: "Do a Barrel Roll!",
+      desc: "Spin the prompt card 360 degrees with Star Fox's classic command.",
+      hint: "Ask Star Fox what maneuver to perform.",
+      check: (s) => ((s && s.secretAnswersFound) || []).includes("barrel_roll")
+    },
+    {
+      id: "secret-rickroll",
+      category: "secret",
+      secret: true,
+      rarity: "rare",
+      icon: "🕺",
+      title: "Never Gonna Dive You Up",
+      desc: "Get rickrolled inside a trivia game.",
+      hint: "Rick Astley's 1987 classic knows no bounds.",
+      check: (s) => ((s && s.secretAnswersFound) || []).includes("rickroll")
+    },
+    {
+      id: "secret-glitch",
+      category: "secret",
+      secret: true,
+      rarity: "rare",
+      icon: "👾",
+      title: "Cinnabar Coast Glitch",
+      desc: "Summon MissingNo. in the answer box.",
+      hint: "Visit Cinnabar Island's east coast via the input box.",
+      check: (s) => ((s && s.secretAnswersFound) || []).includes("missingno")
+    },
+    {
+      id: "secret-konami",
+      category: "secret",
+      secret: true,
+      rarity: "epic",
+      icon: "🕹️",
+      title: "+30 Extra Lives",
+      desc: "Activate the Konami Code (keyboard arrows + B + A, or type it!).",
+      hint: "Up, Up, Down, Down, Left, Right, Left, Right, B, A.",
+      check: (s) => ((s && s.secretAnswersFound) || []).includes("konami")
+    }
+  ];
+
+  function evaluate(state, context = {}) {
+    if (!state || typeof state !== "object") {
+      return { newlyUnlocked: [], state };
+    }
+    const unlockedMap = state.achievements && typeof state.achievements === "object"
+      ? { ...state.achievements }
+      : {};
+    const newlyUnlocked = [];
+    const now = Date.now();
+
+    for (const ach of ACHIEVEMENTS) {
+      if (unlockedMap[ach.id]) continue;
+      let passed = false;
+      try {
+        passed = Boolean(ach.check(state, context));
+      } catch (_) {
+        passed = false;
+      }
+      if (passed) {
+        unlockedMap[ach.id] = now;
+        newlyUnlocked.push(ach);
+      }
+    }
+
+    state.achievements = unlockedMap;
+    return { newlyUnlocked, state };
+  }
+
+  const api = {
+    ALL_GENRES,
+    EASTER_EGG_CATALOG,
+    SECRET_ANSWER_ENTRIES,
+    ACHIEVEMENTS,
+    matchSecretAnswer,
+    evaluate,
+    countGenresAtLeast,
+    countGenresPlayed
+  };
+
+  if (typeof window !== "undefined") {
+    window.KrillionAchievements = api;
+  }
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== "undefined" ? window : globalThis);
+
+  </script>
+  <script>
 (function () {
   "use strict";
 
@@ -42914,6 +44763,7 @@ body.full-tab .modal-stats-grid {
   const Live = window.KrillionLive;
   const Art = window.KrillionArt;
   const Sound = window.KrillionSound;
+  const Ach = window.KrillionAchievements;
   const allPrompts = (window.KrillionData && window.KrillionData.prompts) || [];
   const reversePrompts = (window.KrillionData && window.KrillionData.reversePrompts) || [];
 
@@ -42926,6 +44776,8 @@ body.full-tab .modal-stats-grid {
 
   // Header & Modal
   const brandHome = el("brand-home");
+  const btnAchievements = el("btn-achievements");
+  const achievementsBadge = el("achievements-badge");
   const btnPatchNotes = el("btn-patchnotes");
   const btnSound = el("btn-sound");
   const btnStats = el("btn-stats");
@@ -42935,11 +44787,20 @@ body.full-tab .modal-stats-grid {
   const patchBackdrop = el("patch-backdrop");
   const btnClosePatch = el("btn-close-patch");
   const btnClosePatchCta = el("btn-close-patch-cta");
+  const achievementsBackdrop = el("achievements-backdrop");
+  const btnCloseAchievements = el("btn-close-achievements");
+  const achSummaryPill = el("ach-summary-pill");
+  const achProgressFill = el("ach-progress-fill");
+  const achTabs = el("ach-tabs");
+  const achExtraPanel = el("ach-extra-panel");
+  const achList = el("ach-list");
 
   // Home elements
   const homeBest = el("home-best");
   const homeDives = el("home-dives");
   const homeGems = el("home-gems");
+  const homeAchievementsPill = el("home-achievements-pill");
+  const homeTrophies = el("home-trophies");
   const modeUnlimitedBtn = el("mode-unlimited");
   const modeDailyBtn = el("mode-daily");
   const modeReverseBtn = el("mode-reverse");
@@ -42957,9 +44818,14 @@ body.full-tab .modal-stats-grid {
   const btnStartLabel = el("btn-start-label");
   const btnStartArrow = el("btn-start-arrow");
   const easterEggStage = el("easter-egg-stage");
+  const eggHitLayer = el("egg-hit-layer");
   const easterEggToast = el("easter-egg-toast");
   const easterEggIcon = el("easter-egg-icon");
   const easterEggText = el("easter-egg-text");
+  const achToast = el("ach-toast");
+  const achToastIcon = el("ach-toast-icon");
+  const achToastTitle = el("ach-toast-title");
+  const achToastDesc = el("ach-toast-desc");
 
   // Dive elements
   const progressOrbs = el("progress-orbs");
@@ -43030,14 +44896,19 @@ body.full-tab .modal-stats-grid {
   const modalHistory = el("modal-history");
 
   // App state
-  const APP_VERSION = "2.0.2";
+  const APP_VERSION = "2.5.0";
   let savedState = null;
   const sessionRecentPromptIds = [];
   let selectedMode = "unlimited";
   let selectedCategory = "all";
   let selectedTimer = 25;
   let selectedTheme = "ocean";
+  let selectedAchTab = "all";
   let eggHideTimer = null;
+  let bgSaveTimer = null;
+  const achToastQueue = [];
+  let achToastTimer = null;
+  let achToastShowing = false;
 
   const EASTER_EGGS = {
     ocean: [
@@ -43107,8 +44978,8 @@ body.full-tab .modal-stats-grid {
 
   function maybeTriggerRareEasterEgg() {
     if (!activeDive || activeDive.eggTriggered) return;
-    // ~4.5% chance per reveal, max 1 random surprise per dive
-    if (Math.random() < 0.045) {
+    // 10% chance per reveal, max 1 random surprise per dive
+    if (Math.random() < 0.1) {
       const prompt = activeDive.prompts[activeDive.index];
       const depthNow = activeDive.totalDepth || 0;
       const inDepthWindow = (e) => (!e.minDepth || depthNow >= e.minDepth) && (!e.maxDepth || depthNow <= e.maxDepth);
@@ -43126,8 +44997,127 @@ body.full-tab .modal-stats-grid {
       }
       if (!pick) return;
       activeDive.eggTriggered = true;
-      showEasterEgg(pick.icon, pick.text, pick.visual);
+      showEasterEgg(pick.icon, `${pick.text} (Spot & click it!)`, pick.visual);
     }
+  }
+
+  function syncAchievementBadges() {
+    if (!Ach || !savedState) return;
+    const total = Ach.ACHIEVEMENTS.length;
+    const unlocked = Object.keys(savedState.achievements || {}).length;
+    if (achievementsBadge) achievementsBadge.textContent = String(unlocked);
+    if (homeTrophies) homeTrophies.textContent = `${unlocked}/${total}`;
+  }
+
+  function flushAchievementToast() {
+    if (achToastShowing || achToastQueue.length === 0 || !achToast) return;
+    const next = achToastQueue.shift();
+    achToastShowing = true;
+    achToastIcon.textContent = next.icon || "🏆";
+    achToastTitle.textContent = next.title || "Achievement Unlocked";
+    achToastDesc.textContent = next.desc || "";
+    achToast.classList.remove("hidden");
+    Sound.playAchievement();
+    clearTimeout(achToastTimer);
+    achToastTimer = setTimeout(() => {
+      achToast.classList.add("hidden");
+      achToastShowing = false;
+      setTimeout(flushAchievementToast, 220);
+    }, 4200);
+  }
+
+  function enqueueAchievementToast(ach) {
+    if (!ach) return;
+    achToastQueue.push(ach);
+    flushAchievementToast();
+  }
+
+  async function checkAndUnlockAchievements(context = {}) {
+    if (!Ach || !savedState) return [];
+    const res = Ach.evaluate(savedState, context);
+    syncAchievementBadges();
+    if (res.newlyUnlocked.length > 0) {
+      await Engine.Storage.save(savedState);
+      for (const a of res.newlyUnlocked) {
+        enqueueAchievementToast(a);
+      }
+      if (achievementsBackdrop && !achievementsBackdrop.classList.contains("hidden")) {
+        renderAchievementsModal();
+      }
+    }
+    return res.newlyUnlocked;
+  }
+
+  function triggerSecretCardEffect(effect) {
+    if (!effect) return;
+    const card = document.querySelector(".prompt-card");
+    if (effect === "rickroll") {
+      Sound.playRickroll();
+    } else if (effect === "sparkle") {
+      spawnBubbleBurst(24, "krillion");
+    }
+    if (!card) return;
+    const clsMap = {
+      barrelRoll: "fx-barrel-roll",
+      glitch: "fx-glitch",
+      rainbow: "fx-rainbow"
+    };
+    const cls = clsMap[effect];
+    if (!cls) return;
+    card.classList.remove(cls);
+    void card.offsetWidth;
+    card.classList.add(cls);
+    setTimeout(() => card.classList.remove(cls), 2600);
+  }
+
+  async function recordSecretAnswer(secretKey) {
+    if (!secretKey || !savedState) return;
+    const latest = await Engine.Storage.load();
+    latest.secretAnswersFound = Array.isArray(latest.secretAnswersFound) ? latest.secretAnswersFound.slice() : [];
+    if (!latest.secretAnswersFound.includes(secretKey)) {
+      latest.secretAnswersFound.push(secretKey);
+    }
+    savedState = latest;
+    await Engine.Storage.save(savedState);
+    await checkAndUnlockAchievements({ secretKey });
+  }
+
+  async function handleEasterEggCollected(eggKind) {
+    if (!eggKind || !savedState) return;
+    const latest = await Engine.Storage.load();
+    latest.foundEasterEggs = Array.isArray(latest.foundEasterEggs) ? latest.foundEasterEggs.slice() : [];
+    const isNew = !latest.foundEasterEggs.includes(eggKind);
+    if (isNew) latest.foundEasterEggs.push(eggKind);
+    savedState = latest;
+    await Engine.Storage.save(savedState);
+    Sound.playEggFound();
+    const totalEggs = Ach ? Ach.EASTER_EGG_CATALOG.length : 20;
+    const entry = Ach ? Ach.EASTER_EGG_CATALOG.find(e => e.id === eggKind) : null;
+    const label = entry ? entry.name : eggKind;
+    showEasterEgg(
+      entry ? entry.icon : "✨",
+      `${isNew ? "Discovered" : "Spotted"} ${label}! (${savedState.foundEasterEggs.length}/${totalEggs} Easter Eggs found)`
+    );
+    await checkAndUnlockAchievements({ collectedEgg: eggKind });
+  }
+
+  function handleBackgroundInteract(actionKind) {
+    if (!savedState) return;
+    if (!savedState.bgInteractions || typeof savedState.bgInteractions !== "object") {
+      savedState.bgInteractions = Engine.mergeState(savedState).bgInteractions;
+    }
+    savedState.bgInteractions.total = (savedState.bgInteractions.total || 0) + 1;
+    if (actionKind && actionKind !== "ambient") {
+      savedState.bgInteractions[actionKind] = (savedState.bgInteractions[actionKind] || 0) + 1;
+    }
+    if (actionKind === "vehicleBooped" || actionKind === "satellitePinged" || actionKind === "apexPoked") {
+      Sound.playSonarPing();
+    }
+    checkAndUnlockAchievements({ bgAction: actionKind });
+    clearTimeout(bgSaveTimer);
+    bgSaveTimer = setTimeout(() => {
+      if (savedState) Engine.Storage.save(savedState);
+    }, 500);
   }
 
   let activeDive = null;
@@ -43168,6 +45158,10 @@ body.full-tab .modal-stats-grid {
           waterRgb: catTheme ? catTheme.waterRgb : "34, 211, 238",
           isDivingDescent
         };
+      }, {
+        eggHitLayer,
+        onEasterEggClick: handleEasterEggCollected,
+        onBackgroundInteract: handleBackgroundInteract
       });
     }
   }
@@ -43244,6 +45238,7 @@ body.full-tab .modal-stats-grid {
     homeBest.textContent = `${(savedState.bestDepth || 0).toLocaleString("en-US")}${expTheme.unit}`;
     homeDives.textContent = String(savedState.totalDives || 0);
     homeGems.textContent = String(savedState.krillionCount || 0);
+    syncAchievementBadges();
     dailyDateBadge.textContent = Engine.getTodayDateString().slice(5);
 
     modeUnlimitedBtn.classList.toggle("active", selectedMode === "unlimited");
@@ -43411,6 +45406,7 @@ body.full-tab .modal-stats-grid {
     suspenseStage.classList.add("hidden");
     revealStage.classList.add("hidden");
     guessFeedback.textContent = "";
+    guessFeedback.classList.remove("secret-egg");
     suggestionBox.innerHTML = "";
     suggestionBox.classList.add("hidden");
     triesBadge.textContent = "∞ Unlimited tries";
@@ -43497,7 +45493,8 @@ body.full-tab .modal-stats-grid {
         tier,
         presentation,
         fuzzy: Boolean(matchResult && matchResult.fuzzy),
-        tries: activeDive.triesOnCurrent
+        tries: activeDive.triesOnCurrent,
+        skipped: Boolean(skipped)
       });
 
       if (tier.depth > 0) {
@@ -43604,6 +45601,20 @@ body.full-tab .modal-stats-grid {
     const prompt = activeDive.prompts[activeDive.index];
     let result = Engine.matchAnswer(prompt, raw);
 
+    if (!result.matched && Ach && Ach.matchSecretAnswer) {
+      const secretHit = Ach.matchSecretAnswer(raw);
+      if (secretHit) {
+        answerInput.value = "";
+        guessFeedback.classList.add("secret-egg");
+        guessFeedback.textContent = `${secretHit.icon} ${secretHit.text}`;
+        if (secretHit.effect) triggerSecretCardEffect(secretHit.effect);
+        showEasterEgg(secretHit.icon, secretHit.text, secretHit.visual);
+        recordSecretAnswer(secretHit.key);
+        return;
+      }
+    }
+    guessFeedback.classList.remove("secret-egg");
+
     if (!result.matched && !prompt.id.startsWith("rev-") && Live && Live.verifyAnswer) {
       answerInput.disabled = true;
       btnSubmit.disabled = true;
@@ -43683,6 +45694,8 @@ body.full-tab .modal-stats-grid {
     lastCompletedDive = {
       mode: activeDive.mode,
       category: activeDive.category,
+      theme: selectedTheme,
+      timerSeconds: selectedTimer,
       dateStr: activeDive.dateStr,
       prompts: activeDive.prompts,
       totalDepth: activeDive.totalDepth,
@@ -43692,6 +45705,7 @@ body.full-tab .modal-stats-grid {
 
     savedState = Engine.recordDiveInState(savedState, lastCompletedDive);
     await Engine.Storage.save(savedState);
+    await checkAndUnlockAchievements({ lastDive: lastCompletedDive });
 
     Sound.playDiveComplete();
     renderSummary(lastCompletedDive, isRecord);
@@ -43868,14 +45882,97 @@ body.full-tab .modal-stats-grid {
     modalBackdrop.classList.add("hidden");
   }
 
+  function renderAchievementsModal() {
+    if (!Ach || !achievementsBackdrop || !savedState) return;
+    const unlockedMap = savedState.achievements || {};
+    const total = Ach.ACHIEVEMENTS.length;
+    const unlockedCount = Object.keys(unlockedMap).length;
+    const pct = total > 0 ? Math.round((unlockedCount / total) * 100) : 0;
+
+    if (achSummaryPill) achSummaryPill.textContent = `${unlockedCount} / ${total} (${pct}%)`;
+    if (achProgressFill) achProgressFill.style.width = `${pct}%`;
+
+    if (achTabs) {
+      achTabs.querySelectorAll(".ach-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.achTab === selectedAchTab);
+      });
+    }
+
+    if (achExtraPanel) {
+      if (selectedAchTab === "genres") {
+        const bests = savedState.genreBestDepth || {};
+        const count7k = Ach.countGenresAtLeast(savedState, 7000);
+        const cells = Ach.ALL_GENRES.map(g => {
+          const depth = bests[g.id] || 0;
+          const cls = depth >= 7000 ? "tier-7k" : depth >= 5000 ? "tier-5k" : "";
+          const badge = depth >= 7000 ? "👑 7,000" : depth > 0 ? `${depth.toLocaleString("en-US")}` : "—";
+          return `<div class="gm-cell ${cls}"><span class="gm-name">${escapeHtml(g.icon)} ${escapeHtml(g.name)}</span><span class="gm-score">${escapeHtml(badge)}</span></div>`;
+        }).join("");
+        achExtraPanel.innerHTML = `<div class="ach-extra-title"><span>Genre Mastery Best Depth</span><span>${count7k} / ${Ach.ALL_GENRES.length} at 7K</span></div><div class="genre-mastery-grid">${cells}</div>`;
+        achExtraPanel.classList.remove("hidden");
+      } else if (selectedAchTab === "eggs") {
+        const foundSet = new Set(savedState.foundEasterEggs || []);
+        const items = Ach.EASTER_EGG_CATALOG.map(eg => {
+          const found = foundSet.has(eg.id);
+          return `<div class="egg-dex-item ${found ? "found" : ""}"><div class="egg-dex-name">${found ? escapeHtml(eg.icon) : "❓"} ${found ? escapeHtml(eg.name) : "Undiscovered Egg"}</div><div class="egg-dex-hint">${escapeHtml(eg.hint)}</div></div>`;
+        }).join("");
+        achExtraPanel.innerHTML = `<div class="ach-extra-title"><span>Clickable Rare Easter Eggs</span><span>${foundSet.size} / ${Ach.EASTER_EGG_CATALOG.length} Found</span></div><div class="egg-dex-grid">${items}</div>`;
+        achExtraPanel.classList.remove("hidden");
+      } else {
+        achExtraPanel.innerHTML = "";
+        achExtraPanel.classList.add("hidden");
+      }
+    }
+
+    if (achList) {
+      const filtered = Ach.ACHIEVEMENTS.filter(a => selectedAchTab === "all" || a.category === selectedAchTab);
+      const sorted = filtered.slice().sort((a, b) => {
+        const ua = unlockedMap[a.id] ? 1 : 0;
+        const ub = unlockedMap[b.id] ? 1 : 0;
+        return ub - ua;
+      });
+      achList.innerHTML = "";
+      sorted.forEach(a => {
+        const isUnlocked = Boolean(unlockedMap[a.id]);
+        const isSecretHidden = Boolean(a.secret && !isUnlocked);
+        const card = document.createElement("div");
+        card.className = `ach-item ${isUnlocked ? "unlocked" : "locked"} rarity-${a.rarity || "common"}`;
+        card.innerHTML = `
+          <span class="ach-item-icon">${isSecretHidden ? "🔒" : escapeHtml(a.icon)}</span>
+          <div class="ach-item-main">
+            <div class="ach-item-title">${isSecretHidden ? "Secret Achievement" : escapeHtml(a.title)}</div>
+            <div class="ach-item-desc">${escapeHtml(isSecretHidden ? (a.hint || "Hidden challenge.") : a.desc)}</div>
+          </div>
+          <span class="ach-item-status">${isUnlocked ? "✓ UNLOCKED" : "LOCKED"}</span>
+        `;
+        achList.appendChild(card);
+      });
+    }
+
+    achievementsBackdrop.classList.remove("hidden");
+  }
+
+  async function openAchievementsModal() {
+    savedState = await Engine.Storage.load();
+    await checkAndUnlockAchievements();
+    renderAchievementsModal();
+  }
+
+  function closeAchievementsModal() {
+    if (achievementsBackdrop) achievementsBackdrop.classList.add("hidden");
+  }
+
   function syncSoundIcon() {
     btnSound.textContent = Sound.isMuted() ? "🔇" : "🔊";
   }
 
   async function init() {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("mode") === "full" || document.body.dataset.viewMode === "panel" || window.innerWidth > 500) {
+    const isFullMode = params.get("mode") === "full" || document.body.dataset.viewMode === "panel";
+    if (isFullMode || window.innerWidth > 500) {
       document.body.classList.add("full-tab");
+    }
+    if (isFullMode && btnExpand) {
       btnExpand.classList.add("hidden");
     }
 
@@ -43893,6 +45990,7 @@ body.full-tab .modal-stats-grid {
     selectedTheme = savedState.settings.expeditionTheme || "ocean";
     Sound.setMuted(Boolean(savedState.settings.muted));
     syncSoundIcon();
+    await checkAndUnlockAchievements();
     renderHome();
 
     if (savedState.settings.lastSeenVersion !== APP_VERSION) {
@@ -43921,6 +46019,52 @@ body.full-tab .modal-stats-grid {
       renderHome();
       if (!modalBackdrop.classList.contains("hidden")) {
         renderModalStats();
+      }
+      if (achievementsBackdrop && !achievementsBackdrop.classList.contains("hidden")) {
+        renderAchievementsModal();
+      }
+    });
+
+    if (btnAchievements) btnAchievements.addEventListener("click", openAchievementsModal);
+    if (homeAchievementsPill) homeAchievementsPill.addEventListener("click", openAchievementsModal);
+    if (btnCloseAchievements) btnCloseAchievements.addEventListener("click", closeAchievementsModal);
+    if (achievementsBackdrop) {
+      achievementsBackdrop.addEventListener("click", e => {
+        if (e.target === achievementsBackdrop) closeAchievementsModal();
+      });
+    }
+    if (achTabs) {
+      achTabs.addEventListener("click", e => {
+        const btn = e.target.closest(".ach-tab");
+        if (!btn || !btn.dataset.achTab) return;
+        selectedAchTab = btn.dataset.achTab;
+        renderAchievementsModal();
+      });
+    }
+    if (achToast) {
+      achToast.addEventListener("click", () => {
+        achToast.classList.add("hidden");
+        openAchievementsModal();
+      });
+    }
+
+    // Keyboard Konami Code listener (outside active text fields)
+    const konamiSeq = ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"];
+    let konamiIdx = 0;
+    window.addEventListener("keydown", e => {
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea") return;
+      const key = String(e.key || "").toLowerCase();
+      if (key === konamiSeq[konamiIdx]) {
+        konamiIdx += 1;
+        if (konamiIdx === konamiSeq.length) {
+          konamiIdx = 0;
+          triggerSecretCardEffect("rainbow");
+          showEasterEgg("🕹️", "+30 Extra Lives activated! Konami Code unlocked!");
+          recordSecretAnswer("konami");
+        }
+      } else {
+        konamiIdx = key === konamiSeq[0] ? 1 : 0;
       }
     });
 
