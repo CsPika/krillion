@@ -2348,6 +2348,50 @@ body.full-tab .modal-stats-grid {
   75% { border-color: #38bdf8; box-shadow: 0 0 22px rgba(56, 189, 248, 0.45); }
 }
 
+/* FULL-SCREEN CRISPY INTERACTIVE ANOMALY FX */
+body.fx-herobrine-glitch .app-shell {
+  animation: herobrineScreenGlitch 0.38s steps(3) infinite;
+}
+
+@keyframes herobrineScreenGlitch {
+  0% {
+    transform: translate(0, 0);
+    text-shadow: 1.5px 0 rgba(34, 211, 238, 0.72), -1.5px 0 rgba(239, 68, 68, 0.72);
+    box-shadow: inset 2px 0 rgba(34, 211, 238, 0.32), inset -2px 0 rgba(239, 68, 68, 0.32);
+  }
+  33% {
+    transform: translate(-2.5px, 1.5px);
+    text-shadow: -2px 0 rgba(239, 68, 68, 0.8), 2px 0 rgba(34, 211, 238, 0.8);
+    box-shadow: inset -3px 0 rgba(239, 68, 68, 0.38), inset 3px 0 rgba(34, 211, 238, 0.38);
+  }
+  66% {
+    transform: translate(2.5px, -1.5px);
+    text-shadow: 2px 0 rgba(74, 222, 128, 0.7), -2px 0 rgba(239, 68, 68, 0.78);
+    box-shadow: inset 2px -2px rgba(74, 222, 128, 0.28), inset -2px 2px rgba(239, 68, 68, 0.35);
+  }
+  100% {
+    transform: translate(0, 0);
+    text-shadow: none;
+  }
+}
+
+body.fx-timeslip .app-shell {
+  animation: lokiTimeSlip 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2;
+  box-shadow: inset 0 0 38px rgba(16, 185, 129, 0.36), inset 0 0 18px rgba(245, 158, 11, 0.28);
+}
+
+@keyframes lokiTimeSlip {
+  0% { transform: skewX(0deg) scale(1); }
+  22% { transform: skewX(-2.2deg) translateX(-4px) scale(0.99); }
+  48% { transform: skewX(2.4deg) translateX(4px) scale(1.01); }
+  75% { transform: skewX(-0.9deg) translateX(-1px); }
+  100% { transform: skewX(0deg) scale(1); }
+}
+
+body.fx-domain-void .app-shell {
+  box-shadow: inset 0 0 44px rgba(139, 92, 246, 0.42), inset 0 0 18px rgba(236, 72, 153, 0.26);
+}
+
   </style>
 </head>
 <body class="zone-surface" data-view-mode="panel">
@@ -43728,6 +43772,50 @@ body.full-tab .modal-stats-grid {
       playTone(987.77, 0.18, "triangle", 0.08, 0.48);
       playTone(987.77, 0.18, "triangle", 0.08, 0.68);
       playTone(880, 0.28, "triangle", 0.08, 0.88);
+    },
+
+    playGlitch() {
+      if (muted) return;
+      const freqs = [145, 740, 210, 920, 175, 1180, 130];
+      freqs.forEach((f, idx) => {
+        playTone(f, 0.055, idx % 2 === 0 ? "square" : "sawtooth", 0.05, idx * 0.055);
+      });
+    },
+
+    playTimeSlip() {
+      if (muted) return;
+      const ctx = ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(840, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.18);
+      osc.frequency.exponentialRampToValueAtTime(1060, now + 0.42);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.5);
+      playTone(587.33, 0.22, "triangle", 0.055, 0.12);
+    },
+
+    playThunder() {
+      if (muted) return;
+      playTone(110, 0.34, "sawtooth", 0.085, 0);
+      playTone(72, 0.42, "sawtooth", 0.08, 0.06);
+      playTone(1180, 0.07, "square", 0.055, 0.02);
+    },
+
+    playGrandEvent() {
+      if (muted) return;
+      playTone(392, 0.13, "triangle", 0.065, 0);
+      playTone(523.25, 0.13, "triangle", 0.07, 0.08);
+      playTone(659.25, 0.15, "triangle", 0.075, 0.16);
+      playTone(987.77, 0.32, "sine", 0.085, 0.24);
     }
   };
 })();
@@ -43753,6 +43841,7 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
     poke_swellow: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/277.gif",
     poke_braviary: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/628.gif",
     poke_articuno: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/144.gif",
+    poke_groudon: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/383.gif",
     poke_rayquaza: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/384.gif",
     poke_rayquaza_shiny: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/shiny/384.gif",
     poke_magikarp: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/129.gif",
@@ -43867,6 +43956,8 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
     let eggHitLayerEl = null;
     let onEasterEggClick = null;
     let onBackgroundInteract = null;
+    let onScreenEffect = null;
+    let screenFx = { kind: null, bornAt: 0, dur: 0 };
     let getState = () => ({ targetDepth: 0, theme: "ocean", category: "all", waterRgb: "34, 211, 238", isDivingDescent: false });
 
     let cameraDepth = 0;
@@ -44301,6 +44392,14 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       floatingPops.push({ x, y, text, rgb, life: 1 });
     }
 
+    function triggerScreenEffect(kind, durMs = 2600) {
+      if (!kind) return;
+      screenFx = { kind, bornAt: performance.now(), dur: durMs };
+      if (typeof onScreenEffect === "function") {
+        onScreenEffect(kind, durMs);
+      }
+    }
+
     function createEggHitTarget(eggKind, hitRadius) {
       if (!eggHitLayerEl) return null;
       const btn = document.createElement("button");
@@ -44325,9 +44424,63 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       }
       const x = entity._hitX || viewW * 0.5;
       const y = entity._hitY || viewH * 0.4;
-      spawnSparks(x, y, 28, "250, 204, 21", 1.75);
-      ripples.push({ x, y, r: 8, maxR: 110, life: 1, rgb: "250, 204, 21", theme: "space" });
-      addFloatingPop(x, y - 16, "✨ FOUND!", "254, 240, 138");
+      const kind = entity.eggKind;
+      if (kind === "herobrine") {
+        triggerScreenEffect("herobrine_glitch", 3200);
+        spawnSparks(x, y, 30, "239, 68, 68", 1.9);
+        spawnSparks(x, y, 24, "34, 211, 238", 1.7);
+        addFloatingPop(x, y - 16, "👁️ REALITY CORRUPTED!", "248, 113, 113");
+      } else if (kind === "cthulhu") {
+        for (let f = 0; f < 14; f++) {
+          fxSparks.push({
+            x: x + (Math.random() - 0.5) * 44,
+            y: y + (Math.random() - 0.5) * 20,
+            vx: (Math.random() - 0.5) * 2.4,
+            vy: -(1.2 + Math.random() * 1.8),
+            r: 3.4,
+            life: 1.05,
+            decay: 0.016,
+            rgb: f % 2 === 0 ? "56, 189, 248" : "251, 191, 36"
+          });
+        }
+        ripples.push({ x, y, r: 12, maxR: 135, life: 1, rgb: "16, 185, 129", theme: "ocean" });
+        addFloatingPop(x, y - 18, "🦑 FISH FREED!", "110, 231, 183");
+      } else if (kind === "weather_trio") {
+        triggerScreenEffect("emerald_flash", 1600);
+        spawnSparks(x, y, 34, "52, 211, 153", 1.95);
+        addFloatingPop(x, y - 18, "🐉 DELTA STREAM!", "110, 231, 183");
+      } else if (kind === "loki_timeslip") {
+        triggerScreenEffect("timeslip", 2200);
+        spawnSparks(x, y, 30, "16, 185, 129", 1.8);
+        spawnSparks(x, y, 20, "250, 204, 21", 1.6);
+        addFloatingPop(x, y - 18, "⏳ GLORIOUS PURPOSE!", "167, 243, 208");
+      } else if (kind === "domain_expansion") {
+        triggerScreenEffect("domain_void", 2400);
+        spawnSparks(x, y, 34, "192, 132, 252", 2.0);
+        addFloatingPop(x, y - 18, "🟣 HOLLOW PURPLE!", "232, 121, 249");
+      } else if (kind === "zeus_storm") {
+        triggerScreenEffect("lightning_flash", 1800);
+        spawnSparks(x, y, 32, "250, 204, 21", 1.9);
+        addFloatingPop(x, y - 18, "⚡ OLYMPUS!", "254, 240, 138");
+      } else if (kind === "matrix_rain") {
+        triggerScreenEffect("matrix_pulse", 2500);
+        spawnSparks(x, y, 28, "74, 222, 128", 1.8);
+        addFloatingPop(x, y - 18, "💻 ROOT ACCESS!", "74, 222, 128");
+      } else {
+        const popLabels = {
+          bat_signal_swarm: ["🦇 VENGEANCE!", "250, 204, 21"],
+          meteor_shower: ["☄️ SUPERNOVA!", "125, 211, 252"],
+          avalanche_yeti: ["❄️ SNOWSTORM!", "186, 230, 253"],
+          buzzer_beater: ["🏀 BUZZER BEATER!", "251, 146, 60"],
+          concert_encore: ["🎤 ENCORE!", "244, 114, 182"]
+        };
+        const custom = popLabels[kind];
+        spawnSparks(x, y, 28, custom ? custom[1] : "250, 204, 21", 1.75);
+        if (getState().theme === "ocean") {
+          ripples.push({ x, y, r: 8, maxR: 110, life: 1, rgb: custom ? custom[1] : "250, 204, 21", theme: "ocean" });
+        }
+        addFloatingPop(x, y - 16, custom ? custom[0] : "✨ FOUND!", custom ? custom[1] : "254, 240, 138");
+      }
       if (typeof onEasterEggClick === "function") {
         onEasterEggClick(entity.eggKind, x, y);
       }
@@ -44523,7 +44676,17 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
         doge: 18000,
         nyancat: 17000,
         going_merry: 19000,
-        herobrine: 20000
+        herobrine: 20000,
+        weather_trio: 22000,
+        loki_timeslip: 19500,
+        domain_expansion: 19000,
+        bat_signal_swarm: 18500,
+        meteor_shower: 18500,
+        avalanche_yeti: 18500,
+        zeus_storm: 18000,
+        matrix_rain: 19000,
+        buzzer_beater: 17500,
+        concert_encore: 18500
       };
       const radiusMap = {
         leviathan: 48,
@@ -44553,8 +44716,26 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
         doge: 44,
         nyancat: 42,
         going_merry: 54,
-        herobrine: 44
+        herobrine: 48,
+        weather_trio: 62,
+        loki_timeslip: 48,
+        domain_expansion: 52,
+        bat_signal_swarm: 50,
+        meteor_shower: 50,
+        avalanche_yeti: 52,
+        zeus_storm: 50,
+        matrix_rain: 52,
+        buzzer_beater: 52,
+        concert_encore: 52
       };
+      const victims = actualKind === "cthulhu"
+        ? Array.from({ length: 5 }, (_, k) => ({
+            xFrac: 0.16 + k * 0.165 + (Math.random() - 0.5) * 0.04,
+            yFrac: 0.63 + (k % 2) * 0.07,
+            phase: k * 1.4,
+            hue: k % 2 === 0 ? "#38bdf8" : "#fb923c"
+          }))
+        : [];
       const ev = {
         kind: actualKind,
         eggKind: actualKind,
@@ -44564,12 +44745,15 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
         dur: durMap[actualKind] || 15000,
         dir: Math.random() > 0.5 ? 1 : -1,
         yFrac: pickUnclutteredYFrac(),
+        seed: Math.random() * 1000,
         imploded: false,
         exploded: false,
         boomX: null,
         debris: [],
         smokePuffs: [],
         fires: [],
+        victims,
+        swished: false,
         hitBtn: null,
         _hitX: 0,
         _hitY: 0
@@ -46941,36 +47125,90 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
           ctx.restore();
         } else if (ev.kind === "cthulhu") {
           const rise = t < 0.2 ? t / 0.2 : t > 0.8 ? (1 - t) / 0.2 : 1;
+          const pullPhase = Math.max(0, Math.min(1, (t - 0.22) / 0.56));
+          const crackW = Math.min(1, t / 0.16) * (t > 0.84 ? (1 - t) / 0.16 : 1);
           const blink = Math.sin(time * 0.0025) > -0.75 ? 1 : 0.1;
           const mainX = dir === 1 ? corridors.leftX : corridors.rightX;
           hitX = mainX;
-          hitY = h - h * 0.26 * rise;
+          hitY = h - h * 0.24 * rise;
+
           ctx.save();
-          ctx.globalAlpha = rise * 0.55;
+          ctx.globalAlpha = crackW * 0.92;
+          const crackGrad = ctx.createRadialGradient(w * 0.5, h, 8, w * 0.5, h, w * 0.42);
+          crackGrad.addColorStop(0, "rgba(16, 185, 129, 0.48)");
+          crackGrad.addColorStop(0.55, "rgba(15, 23, 42, 0.72)");
+          crackGrad.addColorStop(1, "rgba(2, 6, 23, 0)");
+          ctx.fillStyle = crackGrad;
+          ctx.fillRect(0, h - 54, w, 54);
+          ctx.strokeStyle = "#34d399";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let j = 0; j <= 8; j++) {
+            const jx = w * (0.12 + j * 0.095);
+            const jy = h - 6 - (j % 2 === 0 ? 14 : 4) * crackW;
+            if (j === 0) ctx.moveTo(jx, h);
+            else ctx.lineTo(jx, jy);
+          }
+          ctx.stroke();
+          if (t < 0.24 && Math.random() < 0.32) {
+            spawnSparks(w * (0.2 + Math.random() * 0.6), h - 10, 2, "100, 116, 139", 1.2);
+          }
+          ctx.restore();
+
+          ctx.save();
+          ctx.globalAlpha = rise * 0.72;
           ctx.fillStyle = "#ef4444";
           ctx.beginPath();
-          ctx.ellipse(w * 0.36, h * 0.32, 12, 6 * blink, 0.15, 0, Math.PI * 2);
-          ctx.ellipse(w * 0.64, h * 0.32, 12, 6 * blink, -0.15, 0, Math.PI * 2);
+          ctx.ellipse(w * 0.36, h * 0.82, 12, 5.5 * blink, 0.16, 0, Math.PI * 2);
+          ctx.ellipse(w * 0.64, h * 0.82, 12, 5.5 * blink, -0.16, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
+
+          const victims = ev.victims || [];
           for (let k = 0; k < 6; k++) {
-            const bx = w * (0.08 + k * 0.168);
-            const th = h * (0.34 + (k % 2) * 0.14) * rise;
-            const s1 = Math.sin(time * 0.0042 + k * 1.4) * 36;
-            const s2 = Math.cos(time * 0.0052 + k * 2.0) * 44;
-            ctx.strokeStyle = "rgba(16, 185, 129, 0.78)";
-            ctx.lineWidth = 14 - k * 0.5;
+            const bx = w * (0.1 + k * 0.16);
+            const th = h * (0.34 + (k % 2) * 0.13) * rise;
+            const s1 = Math.sin(time * 0.0042 + k * 1.4) * 34;
+            const s2 = Math.cos(time * 0.0052 + k * 2.0) * 40;
+            const tipX = bx + s1 * 0.85;
+            const tipY = h - th;
+            ctx.strokeStyle = "rgba(16, 185, 129, 0.82)";
+            ctx.lineWidth = 14 - k * 0.45;
             ctx.lineCap = "round";
             ctx.beginPath();
-            ctx.moveTo(bx, h + 16);
-            ctx.bezierCurveTo(bx + s1, h - th * 0.4, bx - s2, h - th * 0.75, bx + s1 * 0.85, h - th);
+            ctx.moveTo(bx, h + 14);
+            ctx.bezierCurveTo(bx + s1, h - th * 0.4, bx - s2, h - th * 0.75, tipX, tipY);
             ctx.stroke();
-            ctx.fillStyle = "rgba(167, 243, 208, 0.75)";
-            for (let sc = 0.25; sc <= 0.85; sc += 0.2) {
+            ctx.fillStyle = "rgba(167, 243, 208, 0.78)";
+            for (let sc = 0.24; sc <= 0.84; sc += 0.2) {
               ctx.beginPath();
-              ctx.arc(bx + s1 * sc * 0.6, h - th * sc, 2.6, 0, Math.PI * 2);
+              ctx.arc(bx + s1 * sc * 0.6, h - th * sc, 2.5, 0, Math.PI * 2);
               ctx.fill();
             }
+            const fish = victims[k];
+            if (fish && t < 0.88) {
+              const dragY = fish.yFrac * h + pullPhase * (h - fish.yFrac * h - 18);
+              const dragX = Math.max(24, Math.min(w - 24, fish.xFrac * w + (tipX - fish.xFrac * w) * Math.min(1, pullPhase * 1.35)));
+              const wag = Math.sin(time * 0.025 + fish.phase) * 0.35;
+              ctx.save();
+              ctx.globalAlpha = t > 0.75 ? Math.max(0, (0.88 - t) / 0.13) : Math.min(1, t / 0.12);
+              ctx.translate(dragX, dragY);
+              ctx.rotate(wag + pullPhase * 0.7);
+              ctx.fillStyle = fish.hue;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, 8, 4.5, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.beginPath();
+              ctx.moveTo(-7, 0);
+              ctx.lineTo(-13, -4);
+              ctx.lineTo(-13, 4);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+          if (rise > 0.45 && Math.random() < 0.18) {
+            spawnSparks(mainX + (Math.random() - 0.5) * 40, h - 40, 1, "186, 230, 253", 0.9);
           }
         } else if (ev.kind === "oceangate") {
           const sx = dir === 1 ? (-0.1 + Math.min(t, 0.55) * 1.1) * w : (1.1 - Math.min(t, 0.55) * 1.1) * w;
@@ -48091,20 +48329,20 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
         } else if (ev.kind === "herobrine") {
           const isLeft = dir === 1;
           const wallEdge = isLeft
-            ? (corridors.isWide ? corridors.leftX - 24 : 26)
-            : (corridors.isWide ? corridors.rightX + 24 : w - 26);
+            ? (corridors.isWide ? corridors.leftX - 18 : 28)
+            : (corridors.isWide ? corridors.rightX + 18 : w - 28);
           const fade = t < 0.1 ? t / 0.1 : t > 0.88 ? (1 - t) / 0.12 : 1;
           const glitchCycle = Math.sin(time * 0.017) * Math.cos(time * 0.031);
           const isGlitch = glitchCycle > 0.72;
-          // Lurk: periodically vanish completely for suspenseful creepiness, reappearing nearby
           const flickerOut = Math.sin(time * 0.0042) < -0.78;
           const peekShift = Math.sin(t * Math.PI * 2.5) * 6;
-          const hx = wallEdge + (isLeft ? 8 + peekShift : -8 - peekShift);
-          const hy = h * (0.28 + 0.34 * ((ev.yFrac * 1.7) % 1));
-          hitX = hx;
+          const caveX = Math.round(wallEdge + (isLeft ? 20 : -20));
+          const caveY = Math.round(h * (0.3 + 0.32 * ((ev.yFrac * 1.7) % 1)));
+          const hx = caveX + (isLeft ? peekShift : -peekShift);
+          const hy = caveY + 6;
+          hitX = caveX;
           hitY = hy;
 
-          // Ignite up to 5 random pixel Minecraft Fire blocks along walls/ledges
           if (ev.fires.length < 5 && Math.random() < 0.025) {
             const onLeft = Math.random() > 0.5;
             ev.fires.push({
@@ -48114,10 +48352,41 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
             });
           }
 
-          // Render burning pixel fire blocks
           ctx.save();
           ctx.globalAlpha = fade;
           ctx.imageSmoothingEnabled = false;
+
+          const caveTile = getMcTile("deepslate") || getMcTile("cobblestone");
+          const rimTile = getMcTile("cobblestone");
+          const ts = 18;
+          const cw = ts * 3;
+          const ch = ts * 4;
+          const cLeft = Math.round(caveX - cw * 0.5);
+          const cTop = Math.round(caveY - ch * 0.55);
+          if (caveTile && rimTile) {
+            for (let rx = -1; rx <= 3; rx++) {
+              ctx.drawImage(rimTile, cLeft + rx * ts, cTop - ts, ts, ts);
+            }
+            for (let ry = 0; ry < 4; ry++) {
+              ctx.drawImage(caveTile, cLeft - ts, cTop + ry * ts, ts, ts);
+              ctx.drawImage(caveTile, cLeft + cw, cTop + ry * ts, ts, ts);
+            }
+          }
+          ctx.fillStyle = "#05060a";
+          ctx.fillRect(cLeft, cTop, cw, ch);
+          ctx.strokeStyle = "#1e293b";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(cLeft, cTop, cw, ch);
+
+          const tTorchX = isLeft ? cLeft + cw + 4 : cLeft - 8;
+          const tTorchY = cTop + 14;
+          ctx.fillStyle = "#6b4423";
+          ctx.fillRect(tTorchX, tTorchY, 4, 12);
+          ctx.fillStyle = isGlitch ? "#ef4444" : "#f97316";
+          ctx.fillRect(tTorchX - 1, tTorchY - 4, 6, 5);
+          ctx.fillStyle = "#fef08a";
+          ctx.fillRect(tTorchX + 1, tTorchY - 3, 2, 3);
+
           for (const f of ev.fires) {
             const fl = Math.sin(time * 0.018 + f.phase);
             ctx.fillStyle = "#dc2626";
@@ -48131,7 +48400,6 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
             if (Math.random() < 0.08) spawnSparks(f.x, f.y - 12, 1, "148, 163, 184", 0.5);
           }
 
-          // Short crisp horizontal scanline glitch tears on outer margins
           if (isGlitch) {
             for (let s = 0; s < 5; s++) {
               const gy = ((s * 97 + Math.floor(time * 0.35)) % h);
@@ -48142,15 +48410,12 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
             }
           }
 
-          // Draw lurking Herobrine partially occluded behind a stone/obsidian block corner
           if (!flickerOut) {
-            drawPixelHerobrine(hx, hy, 2.55, isLeft ? 1 : -1, isGlitch ? 2.5 : 0);
-            const coverTile = getMcTile("cobblestone");
-            if (coverTile) {
-              const coverX = isLeft ? hx - 26 : hx + 2;
-              ctx.drawImage(coverTile, Math.round(coverX), Math.round(hy - 22), 24, 24);
-              ctx.drawImage(coverTile, Math.round(coverX), Math.round(hy + 2), 24, 24);
-            }
+            drawPixelHerobrine(hx, hy, 2.35, isLeft ? 1 : -1, isGlitch ? 2.5 : 0);
+          } else {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+            ctx.fillRect(Math.round(hx - 6), Math.round(hy - 18), 4, 2);
+            ctx.fillRect(Math.round(hx + 2), Math.round(hy - 18), 4, 2);
           }
           ctx.restore();
         } else if (ev.kind === "ender_dragon") {
@@ -48218,6 +48483,563 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
           ctx.fillStyle = "#0f172a";
           ctx.fillRect(10, 0, 2, 2);
           ctx.fillRect(15, 0, 2, 2);
+        } else if (ev.kind === "weather_trio") {
+          const fade = t < 0.1 ? t / 0.1 : t > 0.88 ? (1 - t) / 0.12 : 1;
+          const enterT = Math.min(1, t / 0.18);
+          const leaveT = t > 0.82 ? (t - 0.82) / 0.18 : 0;
+          const beastPop = Math.max(0, enterT * (1 - leaveT));
+          const lx = corridors.isWide ? corridors.leftX : w * 0.18;
+          const rx = corridors.isWide ? corridors.rightX : w * 0.82;
+          const by = h * 0.72 + (1 - beastPop) * 56;
+          ctx.globalAlpha = fade;
+
+          const magG = ctx.createRadialGradient(lx, by + 18, 6, lx, by + 18, 56);
+          magG.addColorStop(0, "rgba(239, 68, 68, 0.48)");
+          magG.addColorStop(1, "rgba(239, 68, 68, 0)");
+          ctx.fillStyle = magG;
+          ctx.beginPath();
+          ctx.arc(lx, by + 18, 56, 0, Math.PI * 2);
+          ctx.fill();
+          const gd = getImg("poke_groudon");
+          if (!drawSpriteFit(gd, lx, by, 86, false)) {
+            ctx.save();
+            ctx.translate(lx, by);
+            ctx.fillStyle = "#b91c1c";
+            ctx.beginPath();
+            ctx.ellipse(0, 4, 28, 18, -0.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#fde047";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-18, 0);
+            ctx.lineTo(14, -4);
+            ctx.moveTo(-8, 10);
+            ctx.lineTo(16, 6);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          const seaG = ctx.createRadialGradient(rx, by + 18, 6, rx, by + 18, 56);
+          seaG.addColorStop(0, "rgba(56, 189, 248, 0.48)");
+          seaG.addColorStop(1, "rgba(56, 189, 248, 0)");
+          ctx.fillStyle = seaG;
+          ctx.beginPath();
+          ctx.arc(rx, by + 18, 56, 0, Math.PI * 2);
+          ctx.fill();
+          const ky = getImg("poke_kyogre");
+          if (!drawSpriteFit(ky, rx, by, 88, true)) {
+            ctx.save();
+            ctx.translate(rx, by);
+            ctx.fillStyle = "#1d4ed8";
+            ctx.beginPath();
+            ctx.ellipse(0, 4, 30, 14, 0.08, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#67e8f9";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(-6, 4, 10, -0.6, 0.6);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          if (t > 0.12 && t < 0.58) {
+            const clashStr = t < 0.44 ? 1 : Math.max(0, 1 - (t - 0.44) / 0.14);
+            ctx.save();
+            ctx.globalAlpha = clashStr * 0.72;
+            ctx.strokeStyle = Math.sin(time * 0.04) > 0 ? "#f87171" : "#38bdf8";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(lx + 18, by - 12);
+            ctx.quadraticCurveTo(w * 0.5, h * 0.9, rx - 18, by - 12);
+            ctx.stroke();
+            ctx.restore();
+            if (Math.random() < 0.3) {
+              spawnSparks(lx + 12, by - 18, 1, "249, 115, 22", 1.2);
+              spawnSparks(rx - 12, by - 18, 1, "56, 189, 248", 1.2);
+            }
+          }
+
+          if (t >= 0.36) {
+            const rt = Math.min(1, (t - 0.36) / 0.2);
+            const rLeave = t > 0.84 ? (t - 0.84) / 0.16 : 0;
+            const rayX = w * 0.5 + Math.sin(time * 0.0028) * 32;
+            const rayY = (-0.1 + rt * 0.26 - rLeave * 0.22) * h;
+            hitX = rayX;
+            hitY = rayY;
+
+            if (t >= 0.5 && t <= 0.78) {
+              const ringT = (t - 0.5) / 0.28;
+              ctx.save();
+              ctx.strokeStyle = `rgba(52, 211, 153, ${((1 - ringT) * 0.88).toFixed(2)})`;
+              ctx.lineWidth = 4 * (1 - ringT * 0.5);
+              ctx.beginPath();
+              ctx.arc(rayX, rayY, 18 + ringT * Math.min(w, h) * 0.65, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.strokeStyle = `rgba(250, 204, 21, ${((1 - ringT) * 0.65).toFixed(2)})`;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(rayX, rayY, 10 + ringT * Math.min(w, h) * 0.45, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            const rg = ctx.createRadialGradient(rayX, rayY, 8, rayX, rayY, 64);
+            rg.addColorStop(0, "rgba(16, 185, 129, 0.42)");
+            rg.addColorStop(1, "rgba(16, 185, 129, 0)");
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.arc(rayX, rayY, 64, 0, Math.PI * 2);
+            ctx.fill();
+            const rq = getImg("poke_rayquaza");
+            if (!drawSpriteFit(rq, rayX, rayY, 114, Math.cos(time * 0.0028) < 0)) {
+              ctx.fillStyle = "#10b981";
+              ctx.beginPath();
+              ctx.ellipse(rayX, rayY, 34, 12, -0.15, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            hitX = lx;
+            hitY = by;
+          }
+        } else if (ev.kind === "loki_timeslip") {
+          const fade = t < 0.08 ? t / 0.08 : t > 0.9 ? (1 - t) / 0.1 : 1;
+          const anchors = [
+            [corridors.isWide ? corridors.leftX : w * 0.16, h * 0.22],
+            [corridors.isWide ? corridors.rightX : w * 0.84, h * 0.72],
+            [corridors.isWide ? corridors.rightX : w * 0.82, h * 0.2],
+            [corridors.isWide ? corridors.leftX : w * 0.18, h * 0.74]
+          ];
+          const seg = Math.min(3, Math.floor(t * 4));
+          const localT = (t * 4) % 1;
+          const ax = anchors[seg][0];
+          const ay = anchors[seg][1];
+          hitX = ax;
+          hitY = ay;
+          ctx.globalAlpha = fade;
+
+          const doorOpen = localT < 0.2 ? localT / 0.2 : localT > 0.8 ? (1 - localT) / 0.2 : 1;
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.fillStyle = "rgba(245, 158, 11, 0.22)";
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.roundRect(-24 * doorOpen, -34, 48 * doorOpen, 68, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(16, 185, 129, 0.65)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 38 + Math.sin(time * 0.01) * 4, time * 0.004, time * 0.004 + Math.PI * 1.4);
+          ctx.stroke();
+
+          const slipJitter = (localT < 0.18 || localT > 0.82) ? Math.sin(time * 0.09) * 8 : 0;
+          ctx.translate(slipJitter, Math.sin(time * 0.006) * 4);
+          ctx.fillStyle = "#065f46";
+          ctx.beginPath();
+          ctx.moveTo(-12, -8);
+          ctx.lineTo(12, -8);
+          ctx.lineTo(18, 22);
+          ctx.lineTo(-18, 22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#10b981";
+          ctx.fillRect(-7, -8, 14, 24);
+          ctx.fillStyle = "#fde68a";
+          ctx.beginPath();
+          ctx.arc(0, -14, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = 3;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-4, -18);
+          ctx.quadraticCurveTo(-14, -30, -8, -36);
+          ctx.moveTo(4, -18);
+          ctx.quadraticCurveTo(14, -30, 8, -36);
+          ctx.stroke();
+
+          if (t > 0.72) {
+            ctx.strokeStyle = "rgba(52, 211, 153, 0.72)";
+            ctx.lineWidth = 1.6;
+            for (let b = -2; b <= 2; b++) {
+              ctx.beginPath();
+              ctx.moveTo(0, 12);
+              ctx.quadraticCurveTo(b * 12, -14, b * 24, -44);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+          if (Math.random() < 0.25) {
+            spawnSparks(ax, ay, 1, Math.random() > 0.4 ? "16, 185, 129" : "250, 204, 21", 1.1);
+          }
+        } else if (ev.kind === "domain_expansion") {
+          const fade = t < 0.12 ? t / 0.12 : t > 0.86 ? (1 - t) / 0.14 : 1;
+          const cx = w * 0.5;
+          const cy = h * 0.16;
+          hitX = cx;
+          hitY = cy;
+          ctx.globalAlpha = fade;
+
+          if (t < 0.5) {
+            const fuseT = t / 0.5;
+            const sep = (1 - fuseT) * Math.min(180, w * 0.34);
+            for (const [ox, col, glow] of [[-sep, "#ef4444", "239, 68, 68"], [sep, "#38bdf8", "56, 189, 248"]]) {
+              const sg = ctx.createRadialGradient(cx + ox, cy, 3, cx + ox, cy, 28);
+              sg.addColorStop(0, "#ffffff");
+              sg.addColorStop(0.45, col);
+              sg.addColorStop(1, `rgba(${glow}, 0)`);
+              ctx.fillStyle = sg;
+              ctx.beginPath();
+              ctx.arc(cx + ox, cy, 28, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            const pt = (t - 0.5) / 0.5;
+            const beamSpan = Math.min(w * 0.48, pt * w * 0.8);
+            const pg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 54);
+            pg.addColorStop(0, "#ffffff");
+            pg.addColorStop(0.38, "#c084fc");
+            pg.addColorStop(0.75, "rgba(147, 51, 234, 0.55)");
+            pg.addColorStop(1, "rgba(147, 51, 234, 0)");
+            ctx.fillStyle = pg;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 54, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = "rgba(232, 121, 249, 0.72)";
+            ctx.lineWidth = 5 * (1 - pt * 0.4);
+            ctx.beginPath();
+            ctx.moveTo(cx - beamSpan, cy);
+            ctx.lineTo(cx + beamSpan, cy);
+            ctx.stroke();
+
+            ctx.strokeStyle = "rgba(192, 132, 252, 0.5)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 32 + pt * 72, 0, Math.PI * 2);
+            ctx.stroke();
+            if (Math.random() < 0.35) spawnSparks(cx, cy, 2, "216, 180, 254", 1.5);
+          }
+        } else if (ev.kind === "bat_signal_swarm") {
+          const fade = t < 0.1 ? t / 0.1 : t > 0.88 ? (1 - t) / 0.12 : 1;
+          const beamX = corridors.isWide ? corridors.rightX : w * 0.78;
+          const beamY = h * 0.19;
+          ctx.globalAlpha = fade;
+
+          const sg = ctx.createLinearGradient(w * 0.9, h, beamX, beamY);
+          sg.addColorStop(0, "rgba(250, 204, 21, 0.05)");
+          sg.addColorStop(1, "rgba(250, 204, 21, 0.24)");
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.86, h);
+          ctx.lineTo(w * 0.96, h);
+          ctx.lineTo(beamX + 46, beamY);
+          ctx.lineTo(beamX - 46, beamY);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(254, 240, 138, 0.35)";
+          ctx.beginPath();
+          ctx.arc(beamX, beamY, 34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.moveTo(beamX, beamY - 12);
+          ctx.lineTo(beamX + 7, beamY - 4);
+          ctx.lineTo(beamX + 22, beamY - 9);
+          ctx.quadraticCurveTo(beamX + 14, beamY + 8, beamX, beamY + 12);
+          ctx.quadraticCurveTo(beamX - 14, beamY + 8, beamX - 22, beamY - 9);
+          ctx.lineTo(beamX - 7, beamY - 4);
+          ctx.closePath();
+          ctx.fill();
+
+          for (let b = 0; b < 14; b++) {
+            const bt = (t * 1.45 + b * 0.06) % 1.1;
+            const bx = (-0.1 + bt * 1.2) * w;
+            const by = h * (0.08 + ((b * 19) % 17) * 0.012) + Math.sin(time * 0.01 + b) * 14;
+            const flap = Math.sin(time * 0.028 + b * 1.7) * 8;
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(bx - 10, by - flap);
+            ctx.quadraticCurveTo(bx - 4, by - 4, bx, by);
+            ctx.quadraticCurveTo(bx + 4, by - 4, bx + 10, by - flap);
+            ctx.stroke();
+          }
+
+          const bmX = dir === 1 ? (-0.12 + t * 1.24) * w : (1.12 - t * 1.24) * w;
+          const bmY = h * 0.16 + Math.sin(t * Math.PI * 2) * 18;
+          hitX = bmX;
+          hitY = bmY;
+          const bmImg = getImg("batman");
+          if (!drawSpriteFit(bmImg, bmX, bmY, 76, dir === -1)) {
+            ctx.fillStyle = "#0f172a";
+            ctx.beginPath();
+            ctx.arc(bmX, bmY, 16, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (ev.kind === "meteor_shower") {
+          const fade = t < 0.1 ? t / 0.1 : t > 0.88 ? (1 - t) / 0.12 : 1;
+          ctx.globalAlpha = fade;
+          const cometX = (-0.1 + t * 1.2) * w;
+          const cometY = h * (0.09 + t * 0.14);
+          hitX = cometX;
+          hitY = cometY;
+
+          const mCols = ["#38bdf8", "#facc15", "#f472b6", "#34d399", "#a78bfa"];
+          for (let m = 0; m < 10; m++) {
+            const mt = (t * 2.2 + m * 0.13) % 1;
+            const mxPos = (0.1 + (m * 0.19) % 0.9 - mt * 0.45) * w;
+            const myPos = (-0.05 + mt * 0.95) * h;
+            const col = mCols[m % mCols.length];
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(mxPos, myPos);
+            ctx.lineTo(mxPos + 42, myPos - 26);
+            ctx.stroke();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(mxPos, myPos, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const tg = ctx.createLinearGradient(cometX, cometY, cometX - 110, cometY - 24);
+          tg.addColorStop(0, "rgba(125, 211, 252, 0.85)");
+          tg.addColorStop(1, "rgba(56, 189, 248, 0)");
+          ctx.strokeStyle = tg;
+          ctx.lineWidth = 14;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(cometX, cometY);
+          ctx.lineTo(cometX - 110, cometY - 24);
+          ctx.stroke();
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.arc(cometX, cometY, 11, 0, Math.PI * 2);
+          ctx.fill();
+          if (Math.random() < 0.35) spawnSparks(cometX, cometY, 1, "125, 211, 252", 1.3);
+        } else if (ev.kind === "avalanche_yeti") {
+          const fade = t < 0.1 ? t / 0.1 : t > 0.88 ? (1 - t) / 0.12 : 1;
+          ctx.globalAlpha = fade;
+          for (let s = 0; s < 10; s++) {
+            const onLeft = s % 2 === 0;
+            const stProg = (t * 2.1 + s * 0.17) % 1;
+            const sx = onLeft
+              ? (corridors.isWide ? corridors.leftX + ((s * 17) % 44) - 22 : 24 + (s % 3) * 14)
+              : (corridors.isWide ? corridors.rightX + ((s * 17) % 44) - 22 : w - 24 - (s % 3) * 14);
+            const sy = (-0.08 + stProg * 1.15) * h;
+            const sr = 8 + (s % 4) * 4;
+            ctx.fillStyle = "#e2e8f0";
+            ctx.beginPath();
+            ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(sx - 2, sy - 2, sr * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          const yx = dir === 1 ? (-0.1 + t * 1.2) * w : (1.1 - t * 1.2) * w;
+          const yy = h * 0.18 - Math.abs(Math.sin(t * Math.PI * 4)) * 28;
+          hitX = yx;
+          hitY = yy;
+          ctx.save();
+          ctx.translate(yx, yy);
+          ctx.scale(dir, 1);
+          ctx.fillStyle = "#f1f5f9";
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 18, 22, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = "#bae6fd";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(-7, -18);
+          ctx.quadraticCurveTo(-14, -27, -6, -29);
+          ctx.moveTo(7, -18);
+          ctx.quadraticCurveTo(14, -27, 6, -29);
+          ctx.stroke();
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(-5, -10, 3, 3);
+          ctx.fillRect(3, -10, 3, 3);
+          ctx.restore();
+        } else if (ev.kind === "zeus_storm") {
+          const fade = t < 0.1 ? t / 0.1 : t > 0.88 ? (1 - t) / 0.12 : 1;
+          ctx.globalAlpha = fade;
+          const strikeOn = Math.sin(time * 0.025) > 0.35;
+          for (const sideX of [corridors.isWide ? corridors.leftX : w * 0.14, corridors.isWide ? corridors.rightX : w * 0.86]) {
+            ctx.fillStyle = "rgba(51, 65, 85, 0.72)";
+            ctx.beginPath();
+            ctx.arc(sideX - 18, 34, 22, 0, Math.PI * 2);
+            ctx.arc(sideX + 8, 28, 26, 0, Math.PI * 2);
+            ctx.arc(sideX + 26, 36, 18, 0, Math.PI * 2);
+            ctx.fill();
+            if (strikeOn) {
+              ctx.strokeStyle = "#fef08a";
+              ctx.lineWidth = 3.2;
+              ctx.beginPath();
+              ctx.moveTo(sideX, 46);
+              ctx.lineTo(sideX - 14, h * 0.32);
+              ctx.lineTo(sideX + 10, h * 0.48);
+              ctx.lineTo(sideX - 8, h * 0.72);
+              ctx.stroke();
+            }
+          }
+          const zx = w * 0.5;
+          const zy = h * 0.15;
+          hitX = zx;
+          hitY = zy;
+          ctx.save();
+          ctx.translate(zx, zy);
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.8)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, time * 0.003, time * 0.003 + Math.PI * 1.5);
+          ctx.stroke();
+          ctx.fillStyle = "#facc15";
+          ctx.beginPath();
+          ctx.moveTo(4, -20);
+          ctx.lineTo(-10, 2);
+          ctx.lineTo(-1, 2);
+          ctx.lineTo(-6, 20);
+          ctx.lineTo(12, -4);
+          ctx.lineTo(2, -4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        } else if (ev.kind === "matrix_rain") {
+          const fade = t < 0.1 ? t / 0.1 : t > 0.88 ? (1 - t) / 0.12 : 1;
+          ctx.globalAlpha = fade;
+          const glyphs = ["0", "1", "λ", "Σ", "{", "}", "Δ", "9"];
+          ctx.font = "700 13px ui-monospace, SFMono-Regular, Menlo, monospace";
+          for (let c = 0; c < 12; c++) {
+            const onLeft = c % 2 === 0;
+            const colX = onLeft
+              ? (corridors.isWide ? corridors.leftX - 50 + (c / 2) * 18 : 14 + (c / 2) * 12)
+              : (corridors.isWide ? corridors.rightX - 40 + ((c - 1) / 2) * 18 : w - 76 + ((c - 1) / 2) * 12);
+            const dropY = ((t * 1.8 + c * 0.15) % 1.15) * h;
+            for (let g = 0; g < 6; g++) {
+              const gy = dropY - g * 16;
+              if (gy < 0 || gy > h) continue;
+              ctx.fillStyle = g === 0 ? "#dcfce7" : `rgba(34, 197, 94, ${(1 - g * 0.15).toFixed(2)})`;
+              const ch = glyphs[(c + g + Math.floor(time * 0.008)) % glyphs.length];
+              ctx.fillText(ch, colX, gy);
+            }
+          }
+          const pxCenter = corridors.isWide ? corridors.leftX : w * 0.24;
+          const pyCenter = h * 0.22 + Math.sin(time * 0.004) * 6;
+          hitX = pxCenter;
+          hitY = pyCenter;
+          ctx.save();
+          ctx.translate(pxCenter, pyCenter);
+          ctx.rotate(-0.25);
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.roundRect(-22, -6, 18, 9, 4.5);
+          ctx.fill();
+          ctx.rotate(0.5);
+          ctx.fillStyle = "#3b82f6";
+          ctx.beginPath();
+          ctx.roundRect(4, -4, 18, 9, 4.5);
+          ctx.fill();
+          ctx.restore();
+        } else if (ev.kind === "buzzer_beater") {
+          const fade = t < 0.08 ? t / 0.08 : t > 0.88 ? (1 - t) / 0.12 : 1;
+          ctx.globalAlpha = fade;
+          const leftAnchor = corridors.isWide ? corridors.leftX : w * 0.16;
+          const hoopX = corridors.isWide ? corridors.rightX : w * 0.84;
+          const hoopY = h * 0.24;
+          const rem = Math.max(0, 0.4 * (1 - Math.min(1, t / 0.6)));
+          ctx.fillStyle = "#0f172a";
+          ctx.strokeStyle = "#ef4444";
+          ctx.lineWidth = 2;
+          ctx.fillRect(leftAnchor - 24, h * 0.14, 48, 26);
+          ctx.strokeRect(leftAnchor - 24, h * 0.14, 48, 26);
+          ctx.fillStyle = "#ef4444";
+          ctx.font = "800 15px ui-monospace, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(rem.toFixed(1), leftAnchor, h * 0.14 + 17);
+
+          ctx.strokeStyle = "#f8fafc";
+          ctx.lineWidth = 2.4;
+          ctx.strokeRect(hoopX - 18, hoopY - 26, 36, 24);
+          ctx.strokeStyle = "#f97316";
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(hoopX - 13, hoopY - 4);
+          ctx.lineTo(hoopX + 13, hoopY - 4);
+          ctx.stroke();
+          const swishWag = t >= 0.58 ? Math.sin((t - 0.58) * 38) * 5 : 0;
+          ctx.strokeStyle = "rgba(241, 245, 249, 0.85)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(hoopX - 11, hoopY - 3);
+          ctx.lineTo(hoopX - 7 + swishWag, hoopY + 14);
+          ctx.lineTo(hoopX + 7 + swishWag, hoopY + 14);
+          ctx.lineTo(hoopX + 11, hoopY - 3);
+          ctx.stroke();
+
+          const shotT = Math.min(1, t / 0.58);
+          const bx = leftAnchor + (hoopX - leftAnchor) * shotT;
+          const by = (h * 0.22) * (1 - shotT) + (hoopY - 4) * shotT - Math.sin(shotT * Math.PI) * (h * 0.14);
+          const ballY = t <= 0.58 ? by : hoopY - 4 + (t - 0.58) * 90;
+          hitX = bx;
+          hitY = ballY;
+          if (t >= 0.58 && !ev.swished) {
+            ev.swished = true;
+            spawnSparks(hoopX, hoopY, 26, "250, 204, 21", 1.8);
+            addFloatingPop(hoopX, hoopY - 24, "SWISH! +3", "253, 224, 71");
+          }
+          ctx.fillStyle = "#f97316";
+          ctx.beginPath();
+          ctx.arc(bx, ballY, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#7c2d12";
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+          if (t <= 0.58 && Math.random() < 0.45) spawnSparks(bx, ballY, 1, "251, 146, 60", 0.9);
+        } else if (ev.kind === "concert_encore") {
+          const fade = t < 0.1 ? t / 0.1 : t > 0.88 ? (1 - t) / 0.12 : 1;
+          ctx.globalAlpha = fade;
+          const sweepA = Math.sin(time * 0.0022) * (w * 0.2);
+          const sweepB = Math.cos(time * 0.002) * (w * 0.2);
+          for (const [bx, tx, col] of [[w * 0.15, w * 0.35 + sweepA, "rgba(56, 189, 248, 0.22)"], [w * 0.85, w * 0.65 + sweepB, "rgba(244, 114, 182, 0.22)"]]) {
+            const bg = ctx.createLinearGradient(bx, h, tx, 0);
+            bg.addColorStop(0, col);
+            bg.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.moveTo(bx - 16, h);
+            ctx.lineTo(bx + 16, h);
+            ctx.lineTo(tx + 54, 0);
+            ctx.lineTo(tx - 54, 0);
+            ctx.closePath();
+            ctx.fill();
+          }
+          const stickCols = ["#f472b6", "#38bdf8", "#facc15", "#a855f7"];
+          for (let s = 0; s < 8; s++) {
+            const lx = s < 4 ? w * (0.06 + s * 0.045) : w * (0.78 + (s - 4) * 0.045);
+            const sway = Math.sin(time * 0.008 + s) * 0.38;
+            ctx.save();
+            ctx.translate(lx, h - 8);
+            ctx.rotate(sway);
+            ctx.fillStyle = stickCols[s % stickCols.length];
+            ctx.fillRect(-2.5, -24, 5, 18);
+            ctx.restore();
+          }
+          const mxSpot = w * 0.5 + Math.sin(time * 0.0025) * 44;
+          const mySpot = h * 0.15;
+          hitX = mxSpot;
+          hitY = mySpot;
+          ctx.fillStyle = "#f472b6";
+          ctx.font = "800 26px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("🎵", mxSpot, mySpot + 8);
+          if (Math.random() < 0.25) spawnSparks(mxSpot, mySpot, 1, Math.random() > 0.5 ? "244, 114, 182" : "56, 189, 248", 1.2);
         }
         ctx.restore();
         syncEggHitbox(ev, hitX, hitY);
@@ -48236,6 +49058,7 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       eggHitLayerEl = callbacks.eggHitLayer || null;
       onEasterEggClick = callbacks.onEasterEggClick || null;
       onBackgroundInteract = callbacks.onBackgroundInteract || null;
+      onScreenEffect = callbacks.onScreenEffect || null;
       if (!canvas) return;
       ctx = canvas.getContext("2d");
       if (!ctx) return;
@@ -48706,6 +49529,88 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
           ctx.fillStyle = `rgba(239, 68, 68, ${(missFlash * 0.16).toFixed(2)})`;
           ctx.fillRect(0, 0, w, h);
         }
+        if (screenFx.kind) {
+          const ft = (time - screenFx.bornAt) / Math.max(1, screenFx.dur);
+          if (ft >= 1) {
+            screenFx.kind = null;
+          } else {
+            ctx.save();
+            if (screenFx.kind === "herobrine_glitch") {
+              const inten = 1 - ft * 0.55;
+              const sliceSeed = Math.floor(time / 48);
+              for (let b = 0; b < 9; b++) {
+                const gy = ((sliceSeed * 73 + b * 109) % h);
+                const gh = 4 + ((b * 13 + sliceSeed) % 14);
+                ctx.fillStyle = b % 3 === 0
+                  ? `rgba(34, 211, 238, ${(0.22 * inten).toFixed(2)})`
+                  : b % 3 === 1
+                    ? `rgba(239, 68, 68, ${(0.22 * inten).toFixed(2)})`
+                    : `rgba(15, 23, 42, ${(0.34 * inten).toFixed(2)})`;
+                ctx.fillRect(0, gy, w, gh);
+              }
+              ctx.imageSmoothingEnabled = false;
+              for (const [ex, ey] of [[34, 42], [w - 58, 52], [38, h - 54], [w - 58, h - 46]]) {
+                if ((sliceSeed + ex) % 3 === 0) {
+                  ctx.fillStyle = `rgba(255, 255, 255, ${(0.75 * inten).toFixed(2)})`;
+                  ctx.fillRect(ex, ey, 7, 3);
+                  ctx.fillRect(ex + 13, ey, 7, 3);
+                }
+              }
+              if (sliceSeed % 2 === 0) {
+                ctx.font = "800 11px ui-monospace, Menlo, monospace";
+                ctx.textAlign = "center";
+                ctx.fillStyle = `rgba(248, 113, 113, ${(0.72 * inten).toFixed(2)})`;
+                ctx.fillText("ERROR // HEROBRINE_DETECTED", w * 0.5, 24);
+              }
+            } else if (screenFx.kind === "timeslip") {
+              const alpha = ft < 0.2 ? ft / 0.2 : (1 - ft) / 0.8;
+              const scanX = ((ft * 2.2) % 1) * w;
+              const sg = ctx.createLinearGradient(scanX - 38, 0, scanX + 38, 0);
+              sg.addColorStop(0, "rgba(16, 185, 129, 0)");
+              sg.addColorStop(0.5, `rgba(250, 204, 21, ${(alpha * 0.28).toFixed(2)})`);
+              sg.addColorStop(1, "rgba(16, 185, 129, 0)");
+              ctx.fillStyle = sg;
+              ctx.fillRect(scanX - 38, 0, 76, h);
+              ctx.strokeStyle = `rgba(16, 185, 129, ${(alpha * 0.42).toFixed(2)})`;
+              ctx.lineWidth = 2;
+              for (const [cx, cy] of [[48, 54], [w - 48, h - 54]]) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, 24, time * 0.005, time * 0.005 + Math.PI * 1.35);
+                ctx.stroke();
+              }
+            } else if (screenFx.kind === "emerald_flash") {
+              const ringA = 1 - ft;
+              ctx.strokeStyle = `rgba(52, 211, 153, ${(ringA * 0.55).toFixed(2)})`;
+              ctx.lineWidth = 5 * ringA;
+              ctx.beginPath();
+              ctx.arc(w * 0.5, h * 0.35, 30 + ft * Math.max(w, h) * 0.7, 0, Math.PI * 2);
+              ctx.stroke();
+            } else if (screenFx.kind === "domain_void") {
+              const alpha = ft < 0.15 ? ft / 0.15 : (1 - ft) / 0.85;
+              const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.24, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+              vg.addColorStop(0, "rgba(0,0,0,0)");
+              vg.addColorStop(1, `rgba(109, 40, 217, ${(alpha * 0.42).toFixed(2)})`);
+              ctx.fillStyle = vg;
+              ctx.fillRect(0, 0, w, h);
+            } else if (screenFx.kind === "lightning_flash") {
+              const pulse = ft < 0.22 ? Math.sin((ft / 0.22) * Math.PI) : ft > 0.35 && ft < 0.55 ? Math.sin(((ft - 0.35) / 0.2) * Math.PI) * 0.7 : 0;
+              if (pulse > 0.02) {
+                ctx.fillStyle = `rgba(254, 249, 195, ${(pulse * 0.26).toFixed(2)})`;
+                ctx.fillRect(0, 0, w, h);
+              }
+            } else if (screenFx.kind === "matrix_pulse") {
+              const alpha = ft < 0.15 ? ft / 0.15 : (1 - ft) / 0.85;
+              ctx.font = "700 12px ui-monospace, Menlo, monospace";
+              ctx.fillStyle = `rgba(74, 222, 128, ${(alpha * 0.42).toFixed(2)})`;
+              for (let c = 0; c < 6; c++) {
+                const mxCol = c < 3 ? 16 + c * 20 : w - 56 + (c - 3) * 20;
+                const myPos = ((ft * 2.5 + c * 0.2) % 1) * h;
+                ctx.fillText(c % 2 === 0 ? "01" : "10", mxCol, myPos);
+              }
+            }
+            ctx.restore();
+          }
+        }
         ctx.font = "800 12px -apple-system, BlinkMacSystemFont, sans-serif";
         ctx.textAlign = "center";
         for (let p = floatingPops.length - 1; p >= 0; p--) {
@@ -48728,6 +49633,10 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
     return {
       init,
       triggerEasterEgg,
+      triggerScreenEffect,
+      hasActiveEvent() {
+        return activeEvents.length > 0 || animatedActors.some(a => a.isEasterEgg);
+      },
       pulseBurst(count, tierKey) {
         const n = Math.min(26, count || 10);
         for (let i = 0; i < n; i++) particles.push(makeParticle(false, true));
@@ -48784,39 +49693,49 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
     { id: "minecraft", name: "Minecraft", icon: "⛏️", title5k: "Free The End", desc5k: "Reach 5,000m in Minecraft." }
   ];
 
-  // Strictly the 29 notification Easter eggs (no ambient background creatures or apex bosses)
+  // Strictly the 41 notification Easter eggs (no ambient background creatures or apex bosses)
   const EASTER_EGG_CATALOG = [
     { id: "spongebob", name: "Patty Wagon", icon: "🍔", group: "ocean", hint: "Ocean Dive · Shallow Reef (0–2,200m)" },
     { id: "rene", name: "Rene Baterbonia", icon: "💨", group: "ocean", hint: "Ocean Dive · Deeper Waters (1,200m+)" },
     { id: "oceangate", name: "Wireless Sub", icon: "🎮", group: "ocean", hint: "Ocean Dive · Midnight Zone (2,600m+)" },
     { id: "titanic", name: "RMS Titanic", icon: "🚢", group: "ocean", hint: "Ocean Dive · Abyssal Depth (3,200m+)" },
-    { id: "cthulhu", name: "Kraken Tentacles", icon: "🦑", group: "ocean", hint: "Ocean Dive · Hadal Abyss (4,200m+)" },
+    { id: "cthulhu", name: "Kraken Tentacles", icon: "🦑", group: "ocean", hint: "Ocean Dive · Seabed Rift Tentacles (4,200m+)" },
     { id: "leviathan", name: "Ghost Leviathan", icon: "🧜", group: "ocean", hint: "Ocean Dive · Ecological Dead Zone (4,800m+)" },
 
     { id: "ufo_cow", name: "Alien Cow Abduction", icon: "🛸", group: "space", hint: "Space Launch or Mountain Hike (Low Altitude)" },
     { id: "amongus", name: "Ejected Crewmate", icon: "🛸", group: "space", hint: "Space Launch · Deep Orbit (2,400km+)" },
     { id: "roadster", name: "Starman Roadster", icon: "🚗", group: "space", hint: "Space Launch · Deep Space (3,600km+)" },
     { id: "nyancat", name: "Nyan Cat", icon: "🌈", group: "space", hint: "Space Launch · Cosmic Rainbow Orbit (1,400km+)" },
+    { id: "meteor_shower", name: "Comet & Meteor Shower", icon: "☄️", group: "space", hint: "Space Launch / Science · Plasma Volley" },
 
     { id: "goat", name: "Judgmental Mountain Goat", icon: "🐐", group: "mountain", hint: "Mountain Hike · Cliffs (800–4,200m)" },
     { id: "skyrimhorse", name: "89° Skyrim Horse", icon: "🐎", group: "mountain", hint: "Mountain Hike · Steep Ridges (1,200–5,200m)" },
+    { id: "avalanche_yeti", name: "Avalanche & Yeti", icon: "❄️", group: "mountain", hint: "Mountain Hike · Glacial Snowstorm" },
 
     { id: "creeper", name: "Exploding Creeper", icon: "💥", group: "minecraft", hint: "Minecraft World / Genre · Caves & Surface" },
     { id: "steve_mine", name: "Speed-Bridging Steve", icon: "⛏️", group: "minecraft", hint: "Minecraft World / Gaming · Caves (800m+)" },
     { id: "ender_dragon", name: "Swooping Ender Dragon", icon: "🐉", group: "minecraft", hint: "Minecraft World / Genre · The End (4,800m+)" },
-    { id: "herobrine", name: "Herobrine", icon: "👁️", group: "minecraft", hint: "Minecraft / Gaming · Lurking behind the walls" },
+    { id: "herobrine", name: "Herobrine", icon: "👁️", group: "minecraft", hint: "Minecraft / Gaming · Lurking inside cave doorway" },
 
     { id: "goku_ssj", name: "Super Saiyan Goku", icon: "⚡", group: "genre", hint: "Anime · Space Launch (3,200km+)" },
     { id: "naruto_run", name: "Shinobi Ridge Run", icon: "🍥", group: "genre", hint: "Anime · Mountain Hike (0–3,800m)" },
     { id: "shiny_magikarp", name: "Shiny Magikarp", icon: "🐟", group: "genre", hint: "Pokémon · Ocean Dive (0–2,400m)" },
     { id: "articuno", name: "Articuno", icon: "❄️", group: "genre", hint: "Pokémon · Mountain Hike (3,400m+)" },
     { id: "rayquaza", name: "Shiny Rayquaza", icon: "🐉", group: "genre", hint: "Pokémon · Rare Notification Event (5,200m+)" },
+    { id: "weather_trio", name: "Weather Trio Showdown", icon: "🌋", group: "genre", hint: "Pokémon · Groudon, Kyogre & Rayquaza" },
     { id: "capice", name: "Frozen Captain America", icon: "🧊", group: "genre", hint: "Marvel · Ocean Dive (2,200m+)" },
     { id: "ironman", name: "Flying Iron Man", icon: "🦾", group: "genre", hint: "Marvel · Space or Mountain (800–4,800m)" },
     { id: "spiderman", name: "Swinging Spider-Man", icon: "🕸️", group: "genre", hint: "Marvel · Mountain or Overworld Skyline" },
+    { id: "loki_timeslip", name: "Loki TVA Time-Slip", icon: "⏳", group: "genre", hint: "Marvel · Sacred Timeline Glitch" },
     { id: "flash_race", name: "Speed Force Flash", icon: "⚡", group: "genre", hint: "DC · Mountain Hike (1,000m+)" },
     { id: "superman_laser", name: "Superman Heat Vision", icon: "🔥", group: "genre", hint: "DC · Space or Mountain (1,200m+)" },
     { id: "batman", name: "Gliding Batman", icon: "🦇", group: "genre", hint: "DC · Night Sky or Caves (1,200m+)" },
+    { id: "bat_signal_swarm", name: "Bat-Signal & Bat Swarm", icon: "🦇", group: "genre", hint: "DC · Gotham Sky Spotlight" },
+    { id: "domain_expansion", name: "Domain Expansion: Hollow Purple", icon: "🟣", group: "genre", hint: "Anime · Cosmic Void Convergence" },
+    { id: "zeus_storm", name: "Zeus's Olympian Storm", icon: "⚡", group: "genre", hint: "Myth & History · Lightning & Laurel" },
+    { id: "matrix_rain", name: "The Matrix Code Rain", icon: "💻", group: "genre", hint: "Coding · Binary Rain & Choice Pills" },
+    { id: "buzzer_beater", name: "0.0s Buzzer Beater", icon: "🏀", group: "genre", hint: "NBA & Sports · Championship Swish" },
+    { id: "concert_encore", name: "Arena Encore Spotlights", icon: "🎤", group: "genre", hint: "Music / Hololive / K-Pop · Stage Lights" },
     { id: "mario", name: "Jumping Mario", icon: "🍄", group: "genre", hint: "Gaming / Childhood · Any Expedition" },
     { id: "kirby", name: "Warp Star Kirby", icon: "⭐", group: "genre", hint: "Gaming / Anime · Space or Sky" },
     { id: "doge", name: "Space Doge", icon: "🐕", group: "genre", hint: "YouTube / General / Space · Orbit (1,800+)" },
@@ -48864,6 +49783,7 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       triggers: ["missingno", "missing no"],
       icon: "👾",
       effect: "glitch",
+      screenEffect: "herobrine_glitch",
       text: "Wild MISSINGNO. appeared from Cinnabar Island's east coast! Master Ball count x128!"
     },
     {
@@ -48976,8 +49896,91 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       triggers: ["herobrine", "removed herobrine"],
       icon: "👁️",
       effect: "glitch",
+      screenEffect: "herobrine_glitch",
       visual: "herobrine",
-      text: "Removed Herobrine... or did we? Check behind the walls!"
+      text: "Removed Herobrine... or did we? Check inside the cave doorway!"
+    },
+    {
+      key: "kraken_release",
+      triggers: ["release the kraken", "kraken"],
+      icon: "🦑",
+      visual: "cthulhu",
+      text: "THE KRAKEN IS RIPPING OUT OF THE OCEAN FLOOR!"
+    },
+    {
+      key: "weather_trio",
+      triggers: ["weather trio", "groudon kyogre", "rayquaza save us", "groudon", "kyogre"],
+      icon: "🌋",
+      visual: "weather_trio",
+      screenEffect: "emerald_flash",
+      text: "Groudon and Kyogre are clashing! Rayquaza is diving down from the ozone layer!"
+    },
+    {
+      key: "loki_timeslip",
+      triggers: ["timeslip", "time slip", "loki timeslip", "tva", "glorious purpose", "for all time"],
+      icon: "⏳",
+      visual: "loki_timeslip",
+      screenEffect: "timeslip",
+      text: "TVA Temporal Anomaly! Loki just time-slipped across your screen!"
+    },
+    {
+      key: "domain_expansion",
+      triggers: ["domain expansion", "unlimited void", "hollow purple", "ryoiki tenkai"],
+      icon: "🟣",
+      visual: "domain_expansion",
+      screenEffect: "domain_void",
+      text: "Domain Expansion: Infinite Void! Red and Blue converge into Hollow Purple!"
+    },
+    {
+      key: "bat_signal",
+      triggers: ["bat signal", "bat-signal", "i am vengeance", "gotham"],
+      icon: "🦇",
+      visual: "bat_signal_swarm",
+      text: "The Bat-Signal lit up the night sky — a swarm of bats descends!"
+    },
+    {
+      key: "meteor_shower",
+      triggers: ["meteor shower", "supernova", "shooting star"],
+      icon: "☄️",
+      visual: "meteor_shower",
+      text: "A Great Comet & Cosmic Meteor Shower just illuminated the sky!"
+    },
+    {
+      key: "yeti_avalanche",
+      triggers: ["avalanche", "yeti", "abominable snowman"],
+      icon: "❄️",
+      visual: "avalanche_yeti",
+      text: "Brace for impact! An avalanche & Yeti just tore down the ridge!"
+    },
+    {
+      key: "zeus_storm",
+      triggers: ["zeus", "by zeus", "olympus", "thunderbolt"],
+      icon: "⚡",
+      visual: "zeus_storm",
+      screenEffect: "lightning_flash",
+      text: "By the wrath of Olympus! Zeus just unleashed a golden thunderbolt storm!"
+    },
+    {
+      key: "matrix_code",
+      triggers: ["the matrix", "matrix", "red pill", "blue pill", "follow the white rabbit"],
+      icon: "💻",
+      visual: "matrix_rain",
+      screenEffect: "matrix_pulse",
+      text: "Wake up, Neo... The Matrix has overrun your screen."
+    },
+    {
+      key: "buzzer_beater",
+      triggers: ["buzzer beater", "kobe", "bang", "swish", "game winner"],
+      icon: "🏀",
+      visual: "buzzer_beater",
+      text: "0.4 seconds left... BANG! Buzzer Beater swish from deep!"
+    },
+    {
+      key: "encore_stage",
+      triggers: ["encore", "miku", "idol", "lightstick"],
+      icon: "🎤",
+      visual: "concert_encore",
+      text: "ENCORE!! Arena spotlights and fan lightsticks lit up the stage!"
     },
     {
       key: "creeper_aww",
@@ -49053,7 +50056,7 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
 
   const OCEAN_EGG_IDS = EASTER_EGG_CATALOG.filter(e => e.group === "ocean").map(e => e.id);
   const SPACE_EGG_IDS = EASTER_EGG_CATALOG.filter(e => e.group === "space").map(e => e.id);
-  const MOUNTAIN_EGG_IDS = ["goat", "skyrimhorse", "ufo_cow"];
+  const MOUNTAIN_EGG_IDS = EASTER_EGG_CATALOG.filter(e => e.group === "mountain").map(e => e.id).concat(["ufo_cow"]);
   const MINECRAFT_EGG_IDS = EASTER_EGG_CATALOG.filter(e => e.group === "minecraft").map(e => e.id);
   const GENRE_EGG_IDS = EASTER_EGG_CATALOG.filter(e => e.group === "genre").map(e => e.id);
   const ALL_EGG_IDS = EASTER_EGG_CATALOG.map(e => e.id);
@@ -49307,7 +50310,7 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       rarity: "rare",
       icon: "🛸",
       title: "Orbital Oddities",
-      desc: "Click all 4 Space notification Easter eggs (UFO Cow, Among Us, Roadster & Nyan Cat).",
+      desc: "Click all 5 Space notification Easter eggs (UFO Cow, Among Us, Roadster, Nyan Cat & Meteor Shower).",
       check: (s) => hasAllEggs(s, SPACE_EGG_IDS)
     },
     {
@@ -49316,7 +50319,7 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       rarity: "rare",
       icon: "🐐",
       title: "Peak Comedy",
-      desc: "Click all 3 Mountain notification Easter eggs (Goat, Skyrim Horse & UFO Cow).",
+      desc: "Click all 4 Mountain notification Easter eggs (Goat, Skyrim Horse, Yeti & UFO Cow).",
       check: (s) => hasAllEggs(s, MOUNTAIN_EGG_IDS)
     },
     {
@@ -49334,8 +50337,25 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       rarity: "epic",
       icon: "✨",
       title: "Multiverse Witness",
-      desc: "Click all 15 genre & meme notification Easter eggs (Anime, One Piece, Pokémon, Marvel, DC, Mario, Kirby & Doge).",
+      desc: "Click all 23 genre & meme notification Easter eggs (Weather Trio, Loki, Domain Expansion, One Piece, Marvel, DC & more).",
       check: (s) => hasAllEggs(s, GENRE_EGG_IDS)
+    },
+    {
+      id: "grand-spectacle-3",
+      category: "eggs",
+      rarity: "epic",
+      icon: "🎆",
+      title: "Grand Witness",
+      desc: "Click 3 different Grand Cinematic Events during expeditions.",
+      check: (s) => {
+        const found = new Set((s && s.foundEasterEggs) || []);
+        const grandIds = [
+          "weather_trio", "loki_timeslip", "domain_expansion", "bat_signal_swarm",
+          "meteor_shower", "avalanche_yeti", "zeus_storm", "matrix_rain",
+          "buzzer_beater", "concert_encore", "cthulhu", "herobrine"
+        ];
+        return grandIds.filter(id => found.has(id)).length >= 3;
+      }
     },
     {
       id: "egg-all",
@@ -49343,7 +50363,7 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       rarity: "krillion",
       icon: "🏆",
       title: "Master of Secrets",
-      desc: "Click and discover ALL 31 rare notification Easter eggs.",
+      desc: "Click and discover ALL 41 rare notification Easter eggs.",
       check: (s) => hasAllEggs(s, ALL_EGG_IDS)
     },
 
@@ -49507,6 +50527,17 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       desc: "Activate the Konami Code (keyboard arrows + B + A, or type it!).",
       hint: "Up, Up, Down, Down, Left, Right, Left, Right, B, A.",
       check: (s) => ((s && s.secretAnswersFound) || []).includes("konami")
+    },
+    {
+      id: "grand-glitch",
+      category: "secret",
+      secret: true,
+      rarity: "epic",
+      icon: "📺",
+      title: "Glitch in the Matrix",
+      desc: "Trigger a full-screen reality anomaly (click Herobrine/Loki or type a reality-bending secret).",
+      hint: "Click a lurking glitch entity or summon Herobrine, MissingNo., The Matrix, or Loki.",
+      check: (s) => (((s && s.bgInteractions) || {}).screenAnomalies || 0) >= 1
     }
   ];
 
@@ -49726,6 +50757,7 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
     space: [
       { icon: "🛸", visual: "ufo_cow", maxDepth: 1600, text: "UFO alert! An alien saucer just abducted a cow right before your eyes!" },
       { icon: "🌈", visual: "nyancat", minDepth: 1200, text: "Nyan nyan nyan! A Pop-Tart cat just streaked across the stars leaving a rainbow!" },
+      { icon: "☄️", visual: "meteor_shower", minDepth: 1500, text: "A Great Comet & Cosmic Meteor Shower just illuminated the stars!" },
       { icon: "🐕", visual: "doge", minDepth: 1800, text: "Much float. Very cosmos. Space Doge just orbited past!" },
       { icon: "🛸", visual: "amongus", minDepth: 2400, text: "Emergency Meeting: Someone was NOT the Impostor..." },
       { icon: "🚗", visual: "roadster", minDepth: 3600, text: "Radar contact: A red convertible playing David Bowie just orbited past!" }
@@ -49733,7 +50765,8 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
     mountain: [
       { icon: "🛸", visual: "ufo_cow", maxDepth: 1800, text: "UFO alert! An alien saucer just beamed a cow off the mountain pasture!" },
       { icon: "🐐", visual: "goat", minDepth: 800, maxDepth: 4200, text: "A mountain goat judged your last answer and casually leapt across a chasm." },
-      { icon: "🐎", visual: "skyrimhorse", minDepth: 1200, maxDepth: 5200, text: "A Skyrim horse just climbed vertically up an 89-degree cliff beside you!" }
+      { icon: "🐎", visual: "skyrimhorse", minDepth: 1200, maxDepth: 5200, text: "A Skyrim horse just climbed vertically up an 89-degree cliff beside you!" },
+      { icon: "❄️", visual: "avalanche_yeti", minDepth: 1800, text: "Avalanche warning! A leaping Yeti just tore past the ridge!" }
     ],
     minecraft: [
       { icon: "💥", visual: "creeper", minDepth: 400, text: "Tsssss... A Creeper is creeping up on your dive!" },
@@ -49769,26 +50802,53 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
     "going merry": { icon: "🏴‍☠️", visual: "going_merry", text: "Set sail! The Going Merry appeared on the horizon!" },
     "thousand sunny": { icon: "🏴‍☠️", visual: "going_merry", text: "Coup de Burst! The Going Merry sailed past!" },
     luffy: { icon: "🏴‍☠️", visual: "going_merry", text: "Gomu Gomu no... Going Merry sighted!" },
-    "straw hat": { icon: "🏴‍☠️", visual: "going_merry", text: "A Straw Hat pirate ship crossed the tide!" }
+    "straw hat": { icon: "🏴‍☠️", visual: "going_merry", text: "A Straw Hat pirate ship crossed the tide!" },
+    kraken: { icon: "🦑", visual: "cthulhu", text: "THE KRAKEN IS RIPPING OUT OF THE OCEAN FLOOR!" },
+    groudon: { icon: "🌋", visual: "weather_trio", screenEffect: "emerald_flash", text: "Weather Trio Showdown! Rayquaza is diving down to calm Groudon & Kyogre!" },
+    kyogre: { icon: "🌋", visual: "weather_trio", screenEffect: "emerald_flash", text: "Weather Trio Showdown! Rayquaza is diving down to calm Groudon & Kyogre!" },
+    rayquaza: { icon: "🐉", visual: "weather_trio", screenEffect: "emerald_flash", text: "Delta Stream triggered! Groudon & Kyogre clash while Rayquaza descends!" },
+    "weather trio": { icon: "🌋", visual: "weather_trio", screenEffect: "emerald_flash", text: "Weather Trio clash initiated! Rayquaza flies down from above!" },
+    loki: { icon: "⏳", visual: "loki_timeslip", screenEffect: "timeslip", text: "TVA Anomaly: Loki just time-slipped into your timeline!" },
+    timeslip: { icon: "⏳", visual: "loki_timeslip", screenEffect: "timeslip", text: "Glorious Purpose! Temporal slip warping reality!" },
+    gojo: { icon: "🟣", visual: "domain_expansion", screenEffect: "domain_void", text: "Domain Expansion: Infinite Void! Red & Blue fuse into Hollow Purple!" },
+    "domain expansion": { icon: "🟣", visual: "domain_expansion", screenEffect: "domain_void", text: "Hollow Purple unleashed across the cosmic void!" },
+    "hollow purple": { icon: "🟣", visual: "domain_expansion", screenEffect: "domain_void", text: "Hollow Purple unleashed across the cosmic void!" },
+    "bat signal": { icon: "🦇", visual: "bat_signal_swarm", text: "The Bat-Signal lit up the night sky — swarm incoming!" },
+    zeus: { icon: "⚡", visual: "zeus_storm", screenEffect: "lightning_flash", text: "Olympian Thunder! Zeus unleashed a golden storm!" },
+    olympus: { icon: "⚡", visual: "zeus_storm", screenEffect: "lightning_flash", text: "Lightning strikes down from Mount Olympus!" },
+    matrix: { icon: "💻", visual: "matrix_rain", screenEffect: "matrix_pulse", text: "Wake up, Neo... Binary code rain activated!" },
+    "the matrix": { icon: "💻", visual: "matrix_rain", screenEffect: "matrix_pulse", text: "Wake up, Neo... Binary code rain activated!" },
+    "red pill": { icon: "💻", visual: "matrix_rain", screenEffect: "matrix_pulse", text: "Truth revealed — binary cascade initiated!" },
+    kobe: { icon: "🏀", visual: "buzzer_beater", text: "FOR THREE... BANG! Championship buzzer beater!" },
+    "buzzer beater": { icon: "🏀", visual: "buzzer_beater", text: "0.4 seconds left... SWISH!" },
+    encore: { icon: "🎤", visual: "concert_encore", text: "ENCORE!! Spotlights and fan lightsticks light up the arena!" },
+    yeti: { icon: "❄️", visual: "avalanche_yeti", text: "Snowstorm alert! A leaping Yeti charged down the ridge!" },
+    avalanche: { icon: "❄️", visual: "avalanche_yeti", text: "Avalanche descending! Watch out for snow boulders!" },
+    supernova: { icon: "☄️", visual: "meteor_shower", text: "Supernova flare! A comet & plasma meteor shower lit up the sky!" },
+    "meteor shower": { icon: "☄️", visual: "meteor_shower", text: "Comet & plasma meteor shower streaking overhead!" }
   };
 
   const GENRE_EASTER_EGGS = {
     anime: [
+      { icon: "🟣", visual: "domain_expansion", minDepth: 500, text: "Domain Expansion: Infinite Void! Red & Blue are fusing into Hollow Purple!" },
       { icon: "⚡", visual: "goku_ssj", themes: ["space"], minDepth: 3200, text: "Power level over 9000! A Super Saiyan aura just lit up the cosmos!" },
       { icon: "🍥", visual: "naruto_run", themes: ["mountain"], maxDepth: 3800, text: "A shinobi in orange just dashed past along the ridge!" },
       { icon: "🏴‍☠️", visual: "going_merry", themes: ["ocean", "space", "mountain"], minDepth: 900, text: "Set sail for the Grand Line! The Going Merry just crossed the horizon!" }
     ],
     pokemon: [
+      { icon: "🌋", visual: "weather_trio", minDepth: 600, text: "PRIMAL CLASH! Groudon and Kyogre erupted while Rayquaza swooped down!" },
       { icon: "🐟", visual: "shiny_magikarp", themes: ["ocean"], maxDepth: 2400, text: "A Shiny Golden Magikarp just splashed past in the deep!" },
       { icon: "❄️", visual: "articuno", themes: ["mountain"], minDepth: 3400, text: "An icy gust sweeps the peak — Articuno just soared past!" },
       { icon: "🐉", visual: "rayquaza", themes: ["space", "mountain"], minDepth: 5200, text: "Summit anomaly: A Shiny Rayquaza just coiled above the clouds!" }
     ],
     marvel: [
+      { icon: "⏳", visual: "loki_timeslip", minDepth: 500, text: "TVA Temporal Anomaly! Loki just time-slipped across the screen!" },
       { icon: "🧊", visual: "capice", themes: ["ocean"], minDepth: 2200, text: "Cryo-sonar ping: Captain America frozen in ice at the bottom of the sea!" },
       { icon: "🦾", visual: "ironman", themes: ["space", "mountain"], minDepth: 800, maxDepth: 4800, text: "Repulsor signature detected: Iron Man just streaked across!" },
       { icon: "🕸️", visual: "spiderman", themes: ["space", "mountain", "minecraft"], minDepth: 600, maxDepth: 5200, text: "Thwip! Spider-Man just swung overhead on a web line!" }
     ],
     dc: [
+      { icon: "🦇", visual: "bat_signal_swarm", minDepth: 500, text: "Gotham spotlight! The Bat-Signal and a swarm of bats just swept the sky!" },
       { icon: "⚡", visual: "flash_race", themes: ["mountain"], minDepth: 1000, text: "Speed Force surge! The Flash just raced past you up the mountain!" },
       { icon: "🔥", visual: "superman_laser", themes: ["space", "mountain"], minDepth: 1200, text: "Heat vision detected! Superman just blasted across the sky!" },
       { icon: "🦇", visual: "batman", themes: ["mountain", "space", "ocean"], minDepth: 1200, maxDepth: 5400, text: "A Bat-Signal silhouette flashed past — Batman is watching!" }
@@ -49797,19 +50857,88 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       { icon: "🍄", visual: "mario", themes: ["mountain", "minecraft", "ocean"], minDepth: 700, text: "Wahoo! Mario just bounced past smashing a ? Block!" },
       { icon: "⭐", visual: "kirby", themes: ["space", "mountain"], minDepth: 900, text: "Poyo! Kirby streaked past riding a golden Warp Star!" },
       { icon: "⛏️", visual: "steve_mine", themes: ["mountain", "minecraft"], minDepth: 800, text: "Steve popped out of a mineshaft with a Diamond Pickaxe!" },
-      { icon: "👁️", visual: "herobrine", themes: ["minecraft", "mountain"], minDepth: 1400, text: "Glitch anomaly! White eyes spotted watching from behind the edge..." }
+      { icon: "👁️", visual: "herobrine", themes: ["minecraft", "mountain"], minDepth: 1400, text: "Glitch anomaly! White eyes spotted lurking inside a cave entrance..." }
     ],
     minecraft: [
       { icon: "💥", visual: "creeper", themes: ["minecraft", "mountain"], minDepth: 500, text: "Tsssss... A Creeper just wandered across the cave!" },
       { icon: "⛏️", visual: "steve_mine", themes: ["minecraft", "mountain"], minDepth: 900, text: "Steve swung a Diamond Pickaxe across a glowing ore vein!" },
-      { icon: "👁️", visual: "herobrine", themes: ["minecraft", "mountain", "ocean"], minDepth: 1200, text: "Watch out behind the walls — glowing white eyes are igniting fires!" },
+      { icon: "👁️", visual: "herobrine", themes: ["minecraft", "mountain", "ocean"], minDepth: 1000, text: "Watch the cave doorway — glowing white eyes are igniting fires! Click him!" },
       { icon: "🐉", visual: "ender_dragon", themes: ["minecraft", "space"], minDepth: 4200, text: "Purple Dragon's Breath detected! The Ender Dragon swooped in!" }
+    ],
+    science: [
+      { icon: "☄️", visual: "meteor_shower", text: "Astronomical event! A Great Comet & cosmic meteor shower just erupted!" }
+    ],
+    mythology: [
+      { icon: "⚡", visual: "zeus_storm", text: "Olympus trembles! Zeus unleashed twin golden lightning bolts!" }
+    ],
+    asian: [
+      { icon: "⚡", visual: "zeus_storm", text: "Imperial Thunder! Golden storm clouds rolled across the summit!" }
+    ],
+    world: [
+      { icon: "⚡", visual: "zeus_storm", text: "Golden sky tempest! Legendary lightning arcs illuminated the horizon!" }
+    ],
+    geography: [
+      { icon: "❄️", visual: "avalanche_yeti", text: "Expedition tremor! An alpine avalanche & Yeti charged past!" }
+    ],
+    filipino: [
+      { icon: "🎤", visual: "concert_encore", text: "FIESTA ENCORE!! Stage lights & confetti erupted for that answer!" }
+    ],
+    coding: [
+      { icon: "💻", visual: "matrix_rain", text: "Terminal breach! Neon Matrix code rain is cascading down the sides!" }
+    ],
+    nba: [
+      { icon: "🏀", visual: "buzzer_beater", text: "0.4s ON THE CLOCK! Flaming buzzer beater arcing toward the rim!" }
+    ],
+    umamusume: [
+      { icon: "🏀", visual: "buzzer_beater", text: "PHOTO FINISH! Golden turf confetti & spotlight finish!" },
+      { icon: "🎤", visual: "concert_encore", minDepth: 1400, text: "WINNING LIVE!! Arena spotlights & glowsticks ignited for Umapyoi!" }
+    ],
+    childhood: [
+      { icon: "🍄", visual: "mario", text: "Recess flashback! Mario bounced overhead!" },
+      { icon: "🏀", visual: "buzzer_beater", text: "Driveway hoop at 0.1 seconds... KOBE!" }
+    ],
+    music: [
+      { icon: "🎤", visual: "concert_encore", text: "SOLD OUT ARENA! Spotlights and fan lightsticks swept across the crowd!" }
+    ],
+    kpop: [
+      { icon: "🎤", visual: "concert_encore", text: "KILLING VOICE ENCORE!! Lightsticks and neon spotlights synced up!" }
+    ],
+    hololive: [
+      { icon: "🎤", visual: "concert_encore", text: "HOLOFES STAGE!! Penlights and stage lasers lit up the venue!" }
+    ],
+    youtube: [
+      { icon: "🐕", visual: "doge", minDepth: 1200, text: "Much algorithm. Space Doge just orbited through!" },
+      { icon: "🎤", visual: "concert_encore", text: "CREATOR GALA! Spotlights and golden confetti rained down!" }
+    ],
+    movie: [
+      { icon: "⏳", visual: "loki_timeslip", text: "CINEMA MULTIVERSE! A glowing Time Door ripped open beside you!" },
+      { icon: "🦇", visual: "bat_signal_swarm", minDepth: 900, text: "Opening night premiere! The Bat-Signal illuminated the sky!" }
+    ],
+    cartoon: [
+      { icon: "🍔", visual: "spongebob", minDepth: 500, text: "Patty Wagon cameo! SpongeBob & Patrick zoomed past!" },
+      { icon: "🎤", visual: "concert_encore", text: "Saturday Morning Finale! Stage lights & neon notes burst out!" }
+    ],
+    general: [
+      { icon: "☄️", visual: "meteor_shower", text: "Wish upon a trivia comet! A meteor shower streaked overhead!" },
+      { icon: "💻", visual: "matrix_rain", minDepth: 1800, text: "Matrix simulation flicker! Binary code rained down the margins!" }
     ]
   };
 
-  function showEasterEgg(icon, text, visual) {
+  function showEasterEgg(icon, text, visual, screenEffect = null) {
     if (visual && window.KrillionScene) {
       window.KrillionScene.triggerEasterEgg(visual);
+      if (visual === "zeus_storm" || visual === "weather_trio") {
+        Sound.playThunder();
+      } else if (visual === "loki_timeslip") {
+        Sound.playTimeSlip();
+      } else if (visual === "herobrine" || visual === "matrix_rain") {
+        Sound.playGlitch();
+      } else if (["domain_expansion", "bat_signal_swarm", "meteor_shower", "avalanche_yeti", "buzzer_beater", "concert_encore", "cthulhu"].includes(visual)) {
+        Sound.playGrandEvent();
+      }
+    }
+    if (screenEffect && window.KrillionScene && window.KrillionScene.triggerScreenEffect) {
+      window.KrillionScene.triggerScreenEffect(screenEffect, 2800);
     }
     if (!easterEggToast) return;
     easterEggIcon.textContent = icon;
@@ -49821,28 +50950,37 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
     }, 5600);
   }
 
+  function triggerRandomSpectacleForCurrentContext(maxAllowed = 2) {
+    if (!activeDive) return false;
+    if ((activeDive.eggsTriggered || 0) >= maxAllowed) return false;
+    if (window.KrillionScene && window.KrillionScene.hasActiveEvent && window.KrillionScene.hasActiveEvent()) {
+      return false;
+    }
+    const prompt = activeDive.prompts[activeDive.index];
+    const depthNow = activeDive.totalDepth || 0;
+    const inDepthWindow = (e) => (!e.minDepth || depthNow >= e.minDepth) && (!e.maxDepth || depthNow <= e.maxDepth);
+    const catEggs = prompt && GENRE_EASTER_EGGS[prompt.category]
+      ? GENRE_EASTER_EGGS[prompt.category].filter(e =>
+        (!e.themes || e.themes.includes(selectedTheme)) && inDepthWindow(e)
+      )
+      : [];
+    const pool = (EASTER_EGGS[selectedTheme] || EASTER_EGGS.ocean).filter(inDepthWindow);
+    let pick = null;
+    if (catEggs.length > 0 && Math.random() < 0.6) {
+      pick = catEggs[Math.floor(Math.random() * catEggs.length)];
+    } else if (pool.length > 0) {
+      pick = pool[Math.floor(Math.random() * pool.length)];
+    }
+    if (!pick) return false;
+    activeDive.eggsTriggered = (activeDive.eggsTriggered || 0) + 1;
+    showEasterEgg(pick.icon, `${pick.text} (Spot & click it!)`, pick.visual);
+    return true;
+  }
+
   function maybeTriggerRareEasterEgg() {
-    if (!activeDive || activeDive.eggTriggered) return;
-    // 10% chance per reveal, max 1 random surprise per dive
-    if (Math.random() < 0.1) {
-      const prompt = activeDive.prompts[activeDive.index];
-      const depthNow = activeDive.totalDepth || 0;
-      const inDepthWindow = (e) => (!e.minDepth || depthNow >= e.minDepth) && (!e.maxDepth || depthNow <= e.maxDepth);
-      const catEggs = prompt && GENRE_EASTER_EGGS[prompt.category]
-        ? GENRE_EASTER_EGGS[prompt.category].filter(e =>
-          (!e.themes || e.themes.includes(selectedTheme)) && inDepthWindow(e)
-        )
-        : [];
-      const pool = (EASTER_EGGS[selectedTheme] || EASTER_EGGS.ocean).filter(inDepthWindow);
-      let pick = null;
-      if (catEggs.length > 0 && Math.random() < 0.55) {
-        pick = catEggs[Math.floor(Math.random() * catEggs.length)];
-      } else if (pool.length > 0) {
-        pick = pool[Math.floor(Math.random() * pool.length)];
-      }
-      if (!pick) return;
-      activeDive.eggTriggered = true;
-      showEasterEgg(pick.icon, `${pick.text} (Spot & click it!)`, pick.visual);
+    if (!activeDive || (activeDive.eggsTriggered || 0) >= 2) return;
+    if (Math.random() < 0.16) {
+      triggerRandomSpectacleForCurrentContext(2);
     }
   }
 
@@ -49953,6 +51091,33 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
     await checkAndUnlockAchievements({ collectedEgg: eggKind });
   }
 
+  let screenFxTimer = null;
+  function handleScreenEffect(kind, durMs = 2600) {
+    if (!kind) return;
+    const clsMap = {
+      herobrine_glitch: "fx-herobrine-glitch",
+      timeslip: "fx-timeslip",
+      domain_void: "fx-domain-void"
+    };
+    document.body.classList.remove("fx-herobrine-glitch", "fx-timeslip", "fx-domain-void");
+    const cls = clsMap[kind];
+    if (cls) document.body.classList.add(cls);
+    clearTimeout(screenFxTimer);
+    screenFxTimer = setTimeout(() => {
+      document.body.classList.remove("fx-herobrine-glitch", "fx-timeslip", "fx-domain-void");
+    }, durMs);
+    if (kind === "herobrine_glitch" || kind === "matrix_pulse") {
+      Sound.playGlitch();
+    } else if (kind === "timeslip") {
+      Sound.playTimeSlip();
+    } else if (kind === "lightning_flash") {
+      Sound.playThunder();
+    } else {
+      Sound.playGrandEvent();
+    }
+    handleBackgroundInteract("screenAnomalies");
+  }
+
   function handleBackgroundInteract(actionKind) {
     if (!savedState) return;
     if (!savedState.bgInteractions || typeof savedState.bgInteractions !== "object") {
@@ -50013,7 +51178,8 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       }, {
         eggHitLayer,
         onEasterEggClick: handleEasterEggCollected,
-        onBackgroundInteract: handleBackgroundInteract
+        onBackgroundInteract: handleBackgroundInteract,
+        onScreenEffect: handleScreenEffect
       });
     }
   }
@@ -50173,7 +51339,8 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       totalPoints: 0,
       results: [],
       triesOnCurrent: 0,
-      rejectedOnCurrent: []
+      rejectedOnCurrent: [],
+      eggsTriggered: 0
     };
     Sound.playDiveStart();
     showView(viewDive);
@@ -50454,7 +51621,7 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
 
     const secretEgg = SECRET_ANSWER_EGGS[raw.toLowerCase()];
     if (secretEgg) {
-      showEasterEgg(secretEgg.icon, secretEgg.text, secretEgg.visual);
+      showEasterEgg(secretEgg.icon, secretEgg.text, secretEgg.visual, secretEgg.screenEffect);
     }
 
     const prompt = activeDive.prompts[activeDive.index];
@@ -50467,7 +51634,7 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
         guessFeedback.classList.add("secret-egg");
         guessFeedback.textContent = `${secretHit.icon} ${secretHit.text}`;
         if (secretHit.effect) triggerSecretCardEffect(secretHit.effect);
-        showEasterEgg(secretHit.icon, secretHit.text, secretHit.visual);
+        showEasterEgg(secretHit.icon, secretHit.text, secretHit.visual, secretHit.screenEffect);
         recordSecretAnswer(secretHit.key);
         return;
       }
@@ -51198,6 +52365,14 @@ window.KRILLION_INLINE_SPRITES = {"amongus":"data:image/png;base64,iVBORw0KGgoAA
       renderHome();
       showView(viewHome);
     });
+
+    // Rare ambient background spectacle timer during active expeditions
+    setInterval(() => {
+      if (!activeDive || isRevealOpen) return;
+      if (Math.random() < 0.35) {
+        triggerRandomSpectacleForCurrentContext(2);
+      }
+    }, 52000);
   }
 
   document.addEventListener("DOMContentLoaded", init);
